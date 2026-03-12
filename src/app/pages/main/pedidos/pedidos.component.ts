@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed,OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, signal, computed,OnInit, OnDestroy, Signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -7,31 +7,8 @@ import { MatIconModule }    from '@angular/material/icon';
 import { MatButtonModule }  from '@angular/material/button';
 import { MatRippleModule }  from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
-
-
-
-export type PedidoEstado = 'nuevo' | 'cocina' | 'listo' | 'entregado' | 'cancelado';
-export type PedidoTipo   = 'mesa' | 'delivery';
-
-export interface ItemPedido {
-  nombre: string;
-  qty:    number;
-  precio: number;
-}
-
-export interface Pedido {
-  id:        string;
-  mesa:      string;
-  tipo:      PedidoTipo;
-  mesero:    string;
-  estado:    PedidoEstado;
-  items:     ItemPedido[];
-  nota:      string;
-  total:     number;
-  hora:      string;
-  timerSeg:  number;
-  timeline:  { estado: string; hora: string; done: boolean }[];
-}
+import { PEDIDOS_MOCK } from '../../moks/pedidos.monk';
+import { ItemPedido, Pedido, PedidoEstado, PedidoTipo } from '../_interfaces/pedido.interface';
 
 @Component({
   selector: 'app-pedidos',
@@ -48,30 +25,8 @@ export class PedidosComponent implements OnInit, OnDestroy{
   // ── Sidebar ──────────────────────────────────────────────
   sidebarCollapsed = signal(false);
   statsMenuOpen    = signal(false);
-  activeRoute      = signal('pedidos');
 
-  navPrincipal = [
-    { id: 'dashboard', label: 'Dashboard', icon: 'dashboard',        ruta: '/dashboard' },
-    { id: 'pedidos',   label: 'Pedidos',   icon: 'receipt_long',     ruta: '/pedidos', badge: 4 },
-    { id: 'mesas',     label: 'Mesas',     icon: 'table_restaurant', ruta: '/mesas' },
-  ];
-  navGestion = [
-    { id: 'inventario', label: 'Inventario', icon: 'inventory_2',    ruta: '/inventario' },
-    { id: 'usuarios',   label: 'Usuarios',   icon: 'group',          ruta: '/usuarios'   },
-  ];
-  navAnalisis = [
-    { id: 'satisfaccion', label: 'Satisfacción', icon: 'star_rate',   ruta: '/satisfaccion' },
-    { id: 'proyecciones', label: 'Proyecciones', icon: 'trending_up', ruta: '/proyecciones' },
-  ];
-  navEstadisticas = [
-    { id:'est-ventas',  label:'Ventas',          icon:'show_chart',      ruta:'/ventas'        },
-    { id:'est-platos',  label:'Por plato',        icon:'restaurant_menu', ruta:'/platos'        },
-    { id:'est-pagos',   label:'Por tipo de pago', icon:'payments',        ruta:'/pagos'         },
-    { id:'est-meseros', label:'Por mesero',       icon:'badge',           ruta:'/meseros'       },
-  ];
-  navVistas = [
-    { id: 'cocina', label: 'Cocina', icon: 'outdoor_grill', ruta: '/cocina' },
-  ];
+  
 
   // ── Estado módulo ─────────────────────────────────────────
   vista          = signal<'kanban' | 'lista'>('kanban');
@@ -95,74 +50,7 @@ export class PedidosComponent implements OnInit, OnDestroy{
   meseros = ['Carlos Mendoza','Miguel Sánchez','Ana López'];
 
   // ── Datos mock ────────────────────────────────────────────
-  pedidos = signal<Pedido[]>([
-    {
-      id:'P001', mesa:'Mesa 5', tipo:'mesa', mesero:'Ana López', estado:'nuevo',
-      items:[{nombre:'Ceviche Mixto',qty:2,precio:28},{nombre:'Leche de Tigre',qty:1,precio:18},{nombre:'Chicha Morada',qty:2,precio:8}],
-      nota:'Sin cebolla en el ceviche', total:62, hora:'12:30', timerSeg:120,
-      timeline:[{estado:'Nuevo',hora:'12:30',done:true},{estado:'En cocina',hora:'—',done:false},{estado:'Listo',hora:'—',done:false},{estado:'Entregado',hora:'—',done:false}],
-    },
-    {
-      id:'P002', mesa:'Mesa 8', tipo:'mesa', mesero:'Carlos Mendoza', estado:'nuevo',
-      items:[{nombre:'Tiradito Clásico',qty:3,precio:22},{nombre:'Pulpo al Olivo',qty:1,precio:35}],
-      nota:'', total:101, hora:'12:38', timerSeg:480,
-      timeline:[{estado:'Nuevo',hora:'12:38',done:true},{estado:'En cocina',hora:'—',done:false},{estado:'Listo',hora:'—',done:false},{estado:'Entregado',hora:'—',done:false}],
-    },
-    {
-      id:'P003', mesa:'#DEL-031', tipo:'delivery', mesero:'—', estado:'nuevo',
-      items:[{nombre:'Combinado Especial',qty:2,precio:38},{nombre:'Inca Kola 500ml',qty:2,precio:7}],
-      nota:'', total:90, hora:'12:42', timerSeg:900,
-      timeline:[{estado:'Nuevo',hora:'12:42',done:true},{estado:'En cocina',hora:'—',done:false},{estado:'Listo',hora:'—',done:false},{estado:'Entregado',hora:'—',done:false}],
-    },
-    {
-      id:'P004', mesa:'Mesa 2', tipo:'mesa', mesero:'Miguel Sánchez', estado:'nuevo',
-      items:[{nombre:'Ceviche Clásico',qty:1,precio:25},{nombre:'Causa Rellena',qty:2,precio:18}],
-      nota:'', total:61, hora:'12:45', timerSeg:300,
-      timeline:[{estado:'Nuevo',hora:'12:45',done:true},{estado:'En cocina',hora:'—',done:false},{estado:'Listo',hora:'—',done:false},{estado:'Entregado',hora:'—',done:false}],
-    },
-    {
-      id:'P005', mesa:'Mesa 3', tipo:'mesa', mesero:'Carlos Mendoza', estado:'cocina',
-      items:[{nombre:'Ceviche Mixto',qty:2,precio:28},{nombre:'Causa Rellena',qty:1,precio:18}],
-      nota:'', total:74, hora:'12:20', timerSeg:720,
-      timeline:[{estado:'Nuevo',hora:'12:20',done:true},{estado:'En cocina',hora:'12:22',done:true},{estado:'Listo',hora:'—',done:false},{estado:'Entregado',hora:'—',done:false}],
-    },
-    {
-      id:'P006', mesa:'Mesa 11', tipo:'mesa', mesero:'Ana López', estado:'cocina',
-      items:[{nombre:'Arroz con Mariscos',qty:2,precio:32},{nombre:'Chicha Morada',qty:2,precio:8}],
-      nota:'', total:80, hora:'12:18', timerSeg:1200,
-      timeline:[{estado:'Nuevo',hora:'12:18',done:true},{estado:'En cocina',hora:'12:20',done:true},{estado:'Listo',hora:'—',done:false},{estado:'Entregado',hora:'—',done:false}],
-    },
-    {
-      id:'P007', mesa:'#DEL-030', tipo:'delivery', mesero:'—', estado:'cocina',
-      items:[{nombre:'Combinado Especial',qty:1,precio:38}],
-      nota:'', total:38, hora:'12:15', timerSeg:600,
-      timeline:[{estado:'Nuevo',hora:'12:15',done:true},{estado:'En cocina',hora:'12:17',done:true},{estado:'Listo',hora:'—',done:false},{estado:'Entregado',hora:'—',done:false}],
-    },
-    {
-      id:'P008', mesa:'Mesa 6', tipo:'mesa', mesero:'Carlos Mendoza', estado:'listo',
-      items:[{nombre:'Leche de Tigre',qty:2,precio:18},{nombre:'Tiradito Clásico',qty:1,precio:22}],
-      nota:'', total:58, hora:'12:10', timerSeg:0,
-      timeline:[{estado:'Nuevo',hora:'12:10',done:true},{estado:'En cocina',hora:'12:12',done:true},{estado:'Listo',hora:'12:25',done:true},{estado:'Entregado',hora:'—',done:false}],
-    },
-    {
-      id:'P009', mesa:'Mesa 9', tipo:'mesa', mesero:'Miguel Sánchez', estado:'listo',
-      items:[{nombre:'Ceviche Clásico',qty:2,precio:25}],
-      nota:'', total:50, hora:'12:05', timerSeg:0,
-      timeline:[{estado:'Nuevo',hora:'12:05',done:true},{estado:'En cocina',hora:'12:07',done:true},{estado:'Listo',hora:'12:20',done:true},{estado:'Entregado',hora:'—',done:false}],
-    },
-    {
-      id:'P010', mesa:'Mesa 1', tipo:'mesa', mesero:'Ana López', estado:'entregado',
-      items:[{nombre:'Arroz con Mariscos',qty:2,precio:32}],
-      nota:'', total:64, hora:'11:50', timerSeg:0,
-      timeline:[{estado:'Nuevo',hora:'11:50',done:true},{estado:'En cocina',hora:'11:52',done:true},{estado:'Listo',hora:'12:05',done:true},{estado:'Entregado',hora:'12:08',done:true}],
-    },
-    {
-      id:'P011', mesa:'Mesa 4', tipo:'mesa', mesero:'Carlos Mendoza', estado:'entregado',
-      items:[{nombre:'Ceviche Mixto',qty:1,precio:28},{nombre:'Causa Rellena',qty:1,precio:18}],
-      nota:'', total:46, hora:'11:40', timerSeg:0,
-      timeline:[{estado:'Nuevo',hora:'11:40',done:true},{estado:'En cocina',hora:'11:42',done:true},{estado:'Listo',hora:'11:55',done:true},{estado:'Entregado',hora:'11:58',done:true}],
-    },
-  ]);
+  pedidos = signal(PEDIDOS_MOCK);
 
   // ── Computed ──────────────────────────────────────────────
   pedidosFiltrados = computed(() => {
@@ -226,10 +114,6 @@ export class PedidosComponent implements OnInit, OnDestroy{
   }
 
   // ── Acciones ──────────────────────────────────────────────
-  navigate(ruta: string) { this.router.navigate([ruta]); }
-  toggleSidebar()  { this.sidebarCollapsed.update(v => !v); }
-  toggleStats()    { this.statsMenuOpen.update(v => !v); }
-  logout()         { this.router.navigate(['/login']); }
   toggleVista()    { this.vista.update(v => v === 'kanban' ? 'lista' : 'kanban'); }
 
   abrirDetalle(p: Pedido) {

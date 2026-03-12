@@ -24,7 +24,7 @@ export interface Toast { id: number; msg: string; type: 'new'|'prep'|'ready'; ic
   styleUrl:    './cocina.component.css',
 })
 export class CocinaComponent implements OnInit, OnDestroy {
-  private router = inject(Router);
+  
 
   // ── Sidebar ──────────────────────────────────────────────
   sidebarCollapsed = signal(false);
@@ -287,11 +287,6 @@ export class CocinaComponent implements OnInit, OnDestroy {
   }
 
   // ── Sidebar ───────────────────────────────────────────────
-  navigate(ruta: string) { this.router.navigate([ruta]); }
-  toggleSidebar() { this.sidebarCollapsed.update(v => !v); }
-  toggleStats()   { this.statsMenuOpen.update(v => !v); }
-  logout()        { this.router.navigate(['/login']); }
-
   trackById(_: number, o: Order) { return o.id; }
   trackByToastId(_: number, t: Toast) { return t.id; }
 }
