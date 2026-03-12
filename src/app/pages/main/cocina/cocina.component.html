@@ -1,0 +1,456 @@
+<!-- PANEL DE COCINA · Cevichería Punta Madre -->
+<div class="app-layout" [class.sidebar-collapsed]="sidebarCollapsed()">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><mat-icon fontSet="material-icons-round">restaurant</mat-icon></div>
+      <div class="logo-text">
+        <span class="logo-name">Cevichería</span>
+        <span class="logo-sub">Punta Madre</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      @for (item of navPrincipal; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+          @if (item.badge) { <span class="nav-badge">{{item.badge}}</span> }
+        </a>
+      }
+      <div class="nav-section-label">Gestión</div>
+      @for (item of navGestion; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+      <div class="nav-section-label">Análisis</div>
+      <div class="nav-item" [class.active]="statsMenuOpen()" (click)="toggleStats()" matRipple>
+        <mat-icon fontSet="material-icons-round">bar_chart</mat-icon>
+        <span class="nav-label">Estadísticas</span>
+        <mat-icon fontSet="material-icons-round" class="nav-chevron" [class.open]="statsMenuOpen()">expand_more</mat-icon>
+      </div>
+      @if (statsMenuOpen()) {
+        <div class="nav-submenu">
+          @for (sub of navEstadisticas; track sub.id) {
+            <a class="nav-subitem" [class.active]="activeRoute()===sub.id"
+               (click)="navigate(sub.ruta);activeRoute.set(sub.id)" matRipple>
+              <mat-icon fontSet="material-icons-round">{{sub.icon}}</mat-icon>
+              {{sub.label}}
+            </a>
+          }
+        </div>
+      }
+      @for (item of navAnalisis; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+      <div class="nav-section-label">Vistas</div>
+      @for (item of navVistas; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar">JR</div>
+      <div class="user-info">
+        <span class="user-name">José Ríos</span>
+        <span class="user-role">Cocinero</span>
+      </div>
+      <button mat-icon-button (click)="logout()" matTooltip="Cerrar sesión">
+        <mat-icon fontSet="material-icons-round">logout</mat-icon>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <div class="main-wrap">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button mat-icon-button (click)="toggleSidebar()" class="menu-btn">
+          <mat-icon fontSet="material-icons-round">menu</mat-icon>
+        </button>
+        <div>
+          <h1 class="page-title">Panel de Cocina</h1>
+          <p class="page-sub">Pedidos en tiempo real · actualiza automáticamente</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="live-badge">
+          <div class="live-dot"></div>
+          <span class="live-label">En vivo</span>
+        </div>
+        <div class="clock-badge">{{clockStr()}}</div>
+        <div class="queue-badge">
+          <span class="queue-num">{{newOrders().length}}</span>
+          <span class="queue-lbl">pendientes</span>
+        </div>
+        <button mat-icon-button class="sound-btn" (click)="toggleSound()"
+                [matTooltip]="soundOn() ? 'Silenciar' : 'Activar sonido'">
+          <mat-icon fontSet="material-icons-round">{{soundOn() ? 'volume_up' : 'volume_off'}}</mat-icon>
+        </button>
+      </div>
+    </header>
+
+    <!-- ── KANBAN ── -->
+    <div class="kanban-wrap">
+
+      <!-- COLUMNA: NUEVOS -->
+      <div class="col">
+        <div class="col-header">
+          <div class="col-title">
+            <div class="col-icon new">
+              <mat-icon fontSet="material-icons-round">fiber_new</mat-icon>
+            </div>
+            <span class="col-name">Nuevos</span>
+            <span class="col-badge new">{{newOrders().length}}</span>
+          </div>
+          <button class="col-action" (click)="acceptAll()" matRipple>Aceptar todos</button>
+        </div>
+        <div class="col-body">
+          @if (newOrders().length === 0) {
+            <div class="empty-col">
+              <mat-icon fontSet="material-icons-round">receipt_long</mat-icon>
+              <div class="empty-col-title">Sin pedidos nuevos</div>
+              <div class="empty-col-sub">Los pedidos entrantes aparecerán aquí</div>
+            </div>
+          }
+          @for (o of newOrders(); track o.id) {
+            <div class="order-card"
+                 [class.selected]="isSelected(o)"
+                 [class.urgent]="getIsUrgent(o)"
+                 (click)="selectOrder(o.id)" matRipple>
+              <div class="order-card-bar new"></div>
+              <div class="order-top">
+                <div>
+                  <div class="order-mesa-wrap">
+                    <span class="order-mesa">{{o.mesa}}</span>
+                    @if (getIsUrgent(o)) {
+                      <span class="urgent-chip">
+                        <mat-icon fontSet="material-icons-round">priority_high</mat-icon>URGENTE
+                      </span>
+                    }
+                  </div>
+                  <div class="order-code">{{o.code}}</div>
+                </div>
+                <div class="order-timer-box">
+                  <div class="order-timer" [class]="getTimerCls(o)">{{getElapsed(o)}}</div>
+                  <div class="order-timer-lbl">espera</div>
+                </div>
+              </div>
+              <div class="order-items">
+                @for (item of previewItems(o); track item.name) {
+                  <div class="order-item-row">
+                    <span class="item-qty">{{item.qty}}×</span>
+                    <div>
+                      <div class="item-name">{{item.name}}</div>
+                      @if (item.obs) {
+                        <div class="item-obs">
+                          <mat-icon fontSet="material-icons-round">info</mat-icon>{{item.obs}}
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+                @if (extraItems(o) > 0) {
+                  <div class="extra-items">+{{extraItems(o)}} platos más</div>
+                }
+              </div>
+              <div class="order-divider"></div>
+              <div class="order-footer">
+                <span class="order-waiter-chip">
+                  <mat-icon fontSet="material-icons-round">person</mat-icon>{{o.waiter}}
+                </span>
+                <div class="order-footer-right">
+                  <span class="order-items-count">{{totalQty(o)}} platos</span>
+                  <button class="btn-order-action start" (click)="startOrder(o.id, $event)" matRipple>
+                    <mat-icon fontSet="material-icons-round">outdoor_grill</mat-icon>Preparar
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- COLUMNA: EN PREPARACIÓN -->
+      <div class="col">
+        <div class="col-header">
+          <div class="col-title">
+            <div class="col-icon prep">
+              <mat-icon fontSet="material-icons-round">outdoor_grill</mat-icon>
+            </div>
+            <span class="col-name">En preparación</span>
+            <span class="col-badge prep">{{prepOrders().length}}</span>
+          </div>
+          <span class="col-action-disabled">Orden de prioridad</span>
+        </div>
+        <div class="col-body">
+          @if (prepOrders().length === 0) {
+            <div class="empty-col">
+              <mat-icon fontSet="material-icons-round">outdoor_grill</mat-icon>
+              <div class="empty-col-title">Nada en preparación</div>
+              <div class="empty-col-sub">Acepta los nuevos para empezar</div>
+            </div>
+          }
+          @for (o of prepOrders(); track o.id) {
+            <div class="order-card"
+                 [class.selected]="isSelected(o)"
+                 [class.urgent]="getIsUrgent(o)"
+                 (click)="selectOrder(o.id)" matRipple>
+              <div class="order-card-bar prep" [class.urgent-bar]="getIsUrgent(o)"></div>
+              <div class="order-top">
+                <div>
+                  <div class="order-mesa-wrap">
+                    <span class="order-mesa">{{o.mesa}}</span>
+                    @if (getIsUrgent(o)) {
+                      <span class="urgent-chip">
+                        <mat-icon fontSet="material-icons-round">priority_high</mat-icon>URGENTE
+                      </span>
+                    }
+                  </div>
+                  <div class="order-code">{{o.code}}</div>
+                </div>
+                <div class="order-timer-box">
+                  <div class="order-timer" [class]="getTimerCls(o)">{{getElapsed(o)}}</div>
+                  <div class="order-timer-lbl">preparando</div>
+                </div>
+              </div>
+              <div class="order-items">
+                @for (item of previewItems(o); track item.name) {
+                  <div class="order-item-row">
+                    <span class="item-qty">{{item.qty}}×</span>
+                    <div>
+                      <div class="item-name">{{item.name}}</div>
+                      @if (item.obs) {
+                        <div class="item-obs">
+                          <mat-icon fontSet="material-icons-round">info</mat-icon>{{item.obs}}
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+                @if (extraItems(o) > 0) {
+                  <div class="extra-items">+{{extraItems(o)}} platos más</div>
+                }
+              </div>
+              <div class="order-divider"></div>
+              <div class="order-footer">
+                <span class="order-waiter-chip">
+                  <mat-icon fontSet="material-icons-round">person</mat-icon>{{o.waiter}}
+                </span>
+                <div class="order-footer-right">
+                  <span class="order-items-count">{{totalQty(o)}} platos</span>
+                  <button class="btn-order-action done" (click)="readyOrder(o.id, $event)" matRipple>
+                    <mat-icon fontSet="material-icons-round">done_all</mat-icon>Listo
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- COLUMNA: LISTO PARA SERVIR -->
+      <div class="col">
+        <div class="col-header">
+          <div class="col-title">
+            <div class="col-icon ready">
+              <mat-icon fontSet="material-icons-round">done_all</mat-icon>
+            </div>
+            <span class="col-name">Listo para servir</span>
+            <span class="col-badge ready">{{readyOrders().length}}</span>
+          </div>
+          <button class="col-action" (click)="clearReady()" matRipple>Limpiar</button>
+        </div>
+        <div class="col-body">
+          @if (readyOrders().length === 0) {
+            <div class="empty-col">
+              <mat-icon fontSet="material-icons-round">done_all</mat-icon>
+              <div class="empty-col-title">Nada listo aún</div>
+              <div class="empty-col-sub"></div>
+            </div>
+          }
+          @for (o of readyOrders(); track o.id) {
+            <div class="order-card"
+                 [class.selected]="isSelected(o)"
+                 (click)="selectOrder(o.id)" matRipple>
+              <div class="order-card-bar ready"></div>
+              <div class="order-top">
+                <div>
+                  <span class="order-mesa">{{o.mesa}}</span>
+                  <div class="order-code">{{o.code}}</div>
+                </div>
+                <div class="order-timer-box">
+                  <div class="order-timer ok">{{getElapsed(o)}}</div>
+                  <div class="order-timer-lbl">listo</div>
+                </div>
+              </div>
+              <div class="order-items">
+                @for (item of previewItems(o); track item.name) {
+                  <div class="order-item-row">
+                    <span class="item-qty">{{item.qty}}×</span>
+                    <div class="item-name">{{item.name}}</div>
+                  </div>
+                }
+                @if (extraItems(o) > 0) {
+                  <div class="extra-items">+{{extraItems(o)}} platos más</div>
+                }
+              </div>
+              <div class="order-divider"></div>
+              <div class="order-footer">
+                <span class="order-waiter-chip">
+                  <mat-icon fontSet="material-icons-round">person</mat-icon>{{o.waiter}}
+                </span>
+                <span class="ready-label">
+                  <mat-icon fontSet="material-icons-round">check_circle</mat-icon>Para servir
+                </span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+    </div><!-- /kanban-wrap -->
+  </div><!-- /main-wrap -->
+</div><!-- /app-layout -->
+
+<!-- ── OVERLAY ── -->
+@if (detailOpen()) {
+  <div class="detail-overlay" (click)="closeDetail()"></div>
+}
+
+<!-- ── PANEL DETALLE ── -->
+<aside class="detail-panel" [class.open]="detailOpen()">
+  @if (selectedOrder()) {
+    <div class="dp-header">
+      <div>
+        <div class="dp-mesa-row">
+          <span class="dp-mesa">{{selectedOrder()!.mesa}}</span>
+          <span class="dp-status-pill" [class]="selectedOrder()!.status">
+            {{statusLabel(selectedOrder()!.status)}}
+          </span>
+        </div>
+        <div class="dp-meta">{{selectedOrder()!.code}} · Atendido por {{selectedOrder()!.waiter}}</div>
+      </div>
+      <button mat-icon-button class="dp-close" (click)="closeDetail()">
+        <mat-icon fontSet="material-icons-round">close</mat-icon>
+      </button>
+    </div>
+
+    <div class="dp-body">
+
+      <!-- Timeline -->
+      <div class="dp-section-title">Estado del pedido</div>
+      <div class="dp-timeline">
+        <div class="dp-tl-step">
+          <div class="dp-tl-dot done">
+            <mat-icon fontSet="material-icons-round">receipt_long</mat-icon>
+          </div>
+        </div>
+        <div class="dp-tl-line" [class]="timelineLineClass(1, selectedOrder()!)"></div>
+        <div class="dp-tl-step">
+          <div class="dp-tl-dot" [class]="timelineStepClass('prep', selectedOrder()!)">
+            <mat-icon fontSet="material-icons-round">outdoor_grill</mat-icon>
+          </div>
+        </div>
+        <div class="dp-tl-line" [class]="timelineLineClass(2, selectedOrder()!)"></div>
+        <div class="dp-tl-step">
+          <div class="dp-tl-dot" [class]="timelineStepClass('listo', selectedOrder()!)">
+            <mat-icon fontSet="material-icons-round">done_all</mat-icon>
+          </div>
+        </div>
+      </div>
+      <div class="dp-tl-labels">
+        <span class="dp-tl-lbl done">Recibido</span>
+        <span class="dp-tl-lbl" [class]="timelineStepClass('prep', selectedOrder()!)">Preparando</span>
+        <span class="dp-tl-lbl" [class]="timelineStepClass('listo', selectedOrder()!)">Listo</span>
+      </div>
+
+      <!-- Items -->
+      <div class="dp-section-title">Platos solicitados</div>
+      @for (item of selectedOrder()!.items; track item.name) {
+        <div class="dp-item">
+          <div class="dp-item-top">
+            <div class="dp-item-qty">{{item.qty}}</div>
+            <div class="dp-item-name">{{item.name}}</div>
+          </div>
+          @if (item.obs) {
+            <div class="dp-item-obs">
+              <mat-icon fontSet="material-icons-round">warning_amber</mat-icon>{{item.obs}}
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Meta -->
+      <div class="dp-section-title">Información</div>
+      <div class="dp-meta-grid">
+        <div class="dp-meta-box">
+          <div class="dp-meta-lbl">Mesa</div>
+          <div class="dp-meta-val">{{selectedOrder()!.mesa}}</div>
+        </div>
+        <div class="dp-meta-box">
+          <div class="dp-meta-lbl">Mesero</div>
+          <div class="dp-meta-val">{{selectedOrder()!.waiter}}</div>
+        </div>
+        <div class="dp-meta-box">
+          <div class="dp-meta-lbl">Total platos</div>
+          <div class="dp-meta-val">{{totalQty(selectedOrder()!)}}</div>
+        </div>
+        <div class="dp-meta-box">
+          <div class="dp-meta-lbl">Tiempo de espera</div>
+          <div class="dp-meta-val" [class]="getWaitCls(selectedOrder()!)">{{getWaitMin(selectedOrder()!)}} min</div>
+        </div>
+        @if (getPrepMin(selectedOrder()!) !== null) {
+          <div class="dp-meta-box dp-meta-full">
+            <div class="dp-meta-lbl">Tiempo en preparación</div>
+            <div class="dp-meta-val" [class]="getPrepCls(selectedOrder()!)">{{getPrepMin(selectedOrder()!)}} min</div>
+          </div>
+        }
+      </div>
+
+    </div><!-- /dp-body -->
+
+    <div class="dp-footer">
+      @if (selectedOrder()!.status === 'new') {
+        <button class="btn-dp-main start" (click)="startOrder(selectedOrder()!.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">outdoor_grill</mat-icon>
+          Iniciar preparación
+        </button>
+      } @else if (selectedOrder()!.status === 'prep') {
+        <button class="btn-dp-main done" (click)="readyOrder(selectedOrder()!.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">done_all</mat-icon>
+          Marcar como listo
+        </button>
+      } @else {
+        <button class="btn-dp-main idle">
+          <mat-icon fontSet="material-icons-round">check_circle</mat-icon>
+          Listo — esperando al mesero
+        </button>
+      }
+    </div>
+  }
+</aside>
+
+<!-- ── TOASTS ── -->
+<div class="toast-wrap">
+  @for (t of toasts(); track t.id) {
+    <div class="toast" [class]="t.type">
+      <mat-icon fontSet="material-icons-round">{{t.icon}}</mat-icon>
+      {{t.msg}}
+    </div>
+  }
+</div>

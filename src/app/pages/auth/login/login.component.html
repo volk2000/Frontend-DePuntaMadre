@@ -1,0 +1,230 @@
+<!-- ================================================================
+     LOGIN · Cevichería Punta Madre
+     Angular Material 19 + MD3 Purple Theme
+     ================================================================ -->
+
+<div class="login-root">
+
+  <!-- Panel izquierdo — imagen / branding -->
+  <div class="login-panel-left" aria-hidden="true">
+    <div class="panel-overlay"></div>
+    <div class="panel-content">
+      <div class="panel-logo">
+        <mat-icon fontSet="material-icons-round">restaurant</mat-icon>
+      </div>
+      <h1 class="panel-title">Cevichería<br>Punta Madre</h1>
+      <p class="panel-subtitle">Sistema de gestión integral para tu restaurante</p>
+      <div class="panel-features">
+        <div class="feature-item">
+          <mat-icon fontSet="material-icons-round">receipt_long</mat-icon>
+          <span>Pedidos en tiempo real</span>
+        </div>
+        <div class="feature-item">
+          <mat-icon fontSet="material-icons-round">bar_chart</mat-icon>
+          <span>Estadísticas y proyecciones</span>
+        </div>
+        <div class="feature-item">
+          <mat-icon fontSet="material-icons-round">outdoor_grill</mat-icon>
+          <span>Panel de cocina integrado</span>
+        </div>
+        <div class="feature-item">
+          <mat-icon fontSet="material-icons-round">star_rate</mat-icon>
+          <span>Satisfacción del cliente</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel derecho — formulario -->
+  <div class="login-panel-right">
+    <div class="login-form-wrap">
+
+      <!-- Logo mobile -->
+      <div class="login-logo-mobile">
+        <div class="logo-circle">
+          <mat-icon fontSet="material-icons-round">restaurant</mat-icon>
+        </div>
+        <span class="logo-text">Cevichería Punta Madre</span>
+      </div>
+
+      <h2 class="login-title">Iniciar sesión</h2>
+      <p class="login-subtitle">Selecciona tu rol y accede al sistema</p>
+
+      <!-- Selector de rol -->
+      <div class="role-selector" role="radiogroup" aria-label="Seleccionar rol">
+        @for (role of roles; track role.value) {
+          <button
+            type="button"
+            class="role-btn"
+            [class.active]="selectedRole() === role.value"
+            (click)="selectRole(role.value)"
+            matRipple
+            [attr.aria-pressed]="selectedRole() === role.value"
+            [attr.aria-label]="role.label">
+            <mat-icon fontSet="material-icons-round">{{ role.icon }}</mat-icon>
+            <div class="role-btn-text">
+              <span class="role-btn-label">{{ role.label }}</span>
+              <span class="role-btn-desc">{{ role.desc }}</span>
+            </div>
+            @if (selectedRole() === role.value) {
+              <mat-icon fontSet="material-icons-round" class="role-check">check_circle</mat-icon>
+            }
+          </button>
+        }
+      </div>
+
+      <!-- Formulario -->
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate autocomplete="off">
+
+        <!-- Usuario -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Usuario</mat-label>
+          <input
+            matInput
+            formControlName="username"
+            placeholder="Ej: admin"
+            autocomplete="username"
+            [attr.aria-describedby]="usernameError ? 'username-error' : null">
+          <mat-icon matPrefix fontSet="material-icons-round">person_outline</mat-icon>
+          @if (form.get('username')?.invalid && form.get('username')?.touched) {
+            <mat-error id="username-error">{{ usernameError }}</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Contraseña -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Contraseña</mat-label>
+          <input
+            matInput
+            formControlName="password"
+            [type]="hidePassword() ? 'password' : 'text'"
+            placeholder="••••••••"
+            autocomplete="current-password">
+          <mat-icon matPrefix fontSet="material-icons-round">lock_outline</mat-icon>
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="togglePassword()"
+            [attr.aria-label]="hidePassword() ? 'Mostrar contraseña' : 'Ocultar contraseña'">
+            <mat-icon fontSet="material-icons-round">
+              {{ hidePassword() ? 'visibility_off' : 'visibility' }}
+            </mat-icon>
+          </button>
+          @if (form.get('password')?.invalid && form.get('password')?.touched) {
+            <mat-error>{{ passwordError }}</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- ¿Olvidaste contraseña? -->
+        <div class="recovery-link-wrap">
+          <button type="button" class="recovery-link" (click)="openRecovery()">
+            ¿Olvidaste tu contraseña?
+          </button>
+        </div>
+
+        <!-- Botón submit -->
+        <button
+          mat-raised-button
+          color="primary"
+          type="submit"
+          class="submit-btn"
+          [disabled]="loading()">
+          @if (loading()) {
+            <mat-spinner diameter="20" color="accent"></mat-spinner>
+            <span>Ingresando...</span>
+          } @else {
+            <span>Ingresar como {{ selectedRole() === 'administrador' ? 'Administrador' : 'Cocinero' }}</span>
+          }
+        </button>
+
+      </form>
+
+      <!-- Footer -->
+      <p class="login-footer">
+        Cevichería Punta Madre &copy; {{ currentYear }} · v1.0.0
+      </p>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ── MODAL: Recuperar contraseña ── -->
+@if (showRecovery()) {
+  <div class="recovery-overlay" (click)="closeRecovery()" role="dialog" aria-modal="true" aria-label="Recuperar contraseña">
+    <mat-card class="recovery-modal" (click)="$event.stopPropagation()">
+
+      <div class="recovery-header">
+        <div class="recovery-icon">
+          <mat-icon fontSet="material-icons-round">lock_reset</mat-icon>
+        </div>
+        <div>
+          <h3 class="recovery-title">Recuperar contraseña</h3>
+          <p class="recovery-sub">Paso {{ recoveryStep() }} de 3</p>
+        </div>
+        <button mat-icon-button class="recovery-close" (click)="closeRecovery()" aria-label="Cerrar">
+          <mat-icon fontSet="material-icons-round">close</mat-icon>
+        </button>
+      </div>
+
+      <!-- Stepper visual -->
+      <div class="recovery-steps" aria-hidden="true">
+        @for (s of [1,2,3]; track s) {
+          <div class="step-dot" [class.done]="recoveryStep() > s" [class.active]="recoveryStep() === s">
+            @if (recoveryStep() > s) {
+              <mat-icon fontSet="material-icons-round">check</mat-icon>
+            } @else {
+              {{ s }}
+            }
+          </div>
+          @if (s < 3) {
+            <div class="step-line" [class.done]="recoveryStep() > s"></div>
+          }
+        }
+      </div>
+
+      <form [formGroup]="recoveryForm" (ngSubmit)="nextStep()">
+
+        <!-- Paso 1: Ingresar usuario -->
+        @if (recoveryStep() === 1) {
+          <p class="recovery-desc">Ingresa tu nombre de usuario para enviar el código de verificación.</p>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nombre de usuario</mat-label>
+            <input matInput formControlName="username" placeholder="Ej: admin">
+            <mat-icon matPrefix fontSet="material-icons-round">person_outline</mat-icon>
+          </mat-form-field>
+        }
+
+        <!-- Paso 2: Código de verificación -->
+        @if (recoveryStep() === 2) {
+          <p class="recovery-desc">Ingresa el código de 6 dígitos enviado al administrador.</p>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Código de verificación</mat-label>
+            <input matInput formControlName="code" placeholder="000000" maxlength="6">
+            <mat-icon matPrefix fontSet="material-icons-round">pin</mat-icon>
+          </mat-form-field>
+        }
+
+        <!-- Paso 3: Nueva contraseña -->
+        @if (recoveryStep() === 3) {
+          <p class="recovery-desc">Ingresa tu nueva contraseña.</p>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nueva contraseña</mat-label>
+            <input matInput formControlName="newPass" type="password" placeholder="••••••••">
+            <mat-icon matPrefix fontSet="material-icons-round">lock_outline</mat-icon>
+          </mat-form-field>
+        }
+
+        <div class="recovery-actions">
+          <button mat-stroked-button type="button" (click)="closeRecovery()">Cancelar</button>
+          <button mat-raised-button color="primary" type="submit">
+            {{ recoveryStep() < 3 ? 'Siguiente' : 'Confirmar' }}
+            <mat-icon fontSet="material-icons-round">arrow_forward</mat-icon>
+          </button>
+        </div>
+
+      </form>
+    </mat-card>
+  </div>
+}

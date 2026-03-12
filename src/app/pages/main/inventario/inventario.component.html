@@ -1,0 +1,574 @@
+<!-- INVENTARIO · Cevichería Punta Madre -->
+<div class="app-layout" [class.sidebar-collapsed]="sidebarCollapsed()">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><mat-icon fontSet="material-icons-round">restaurant</mat-icon></div>
+      <div class="logo-text">
+        <span class="logo-name">Cevichería</span>
+        <span class="logo-sub">Punta Madre</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      @for (item of navPrincipal; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+          @if (item.badge) { <span class="nav-badge">{{item.badge}}</span> }
+        </a>
+      }
+      <div class="nav-section-label">Gestión</div>
+      @for (item of navGestion; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+      <div class="nav-section-label">Análisis</div>
+      <div class="nav-item" [class.active]="statsMenuOpen()" (click)="toggleStats()" matRipple>
+        <mat-icon fontSet="material-icons-round">bar_chart</mat-icon>
+        <span class="nav-label">Estadísticas</span>
+        <mat-icon fontSet="material-icons-round" class="nav-chevron" [class.open]="statsMenuOpen()">expand_more</mat-icon>
+      </div>
+      @if (statsMenuOpen()) {
+        <div class="nav-submenu">
+          @for (sub of navEstadisticas; track sub.id) {
+            <a class="nav-subitem"
+               [class.active]="activeRoute() === sub.id"
+               (click)="navigate(sub.ruta); activeRoute.set(sub.id)"
+               matRipple>
+              <mat-icon fontSet="material-icons-round">{{ sub.icon }}</mat-icon>  <!-- ← esto faltaba -->
+              {{ sub.label }}
+            </a>
+          }
+        </div>
+      }
+      @for (item of navAnalisis; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+      <div class="nav-section-label">Vistas</div>
+      @for (item of navVistas; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar">WG</div>
+      <div class="user-info">
+        <span class="user-name">William García</span>
+        <span class="user-role">Administrador</span>
+      </div>
+      <button mat-icon-button (click)="logout()" matTooltip="Cerrar sesión">
+        <mat-icon fontSet="material-icons-round">logout</mat-icon>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <div class="main-wrap">
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button mat-icon-button (click)="toggleSidebar()" class="menu-btn">
+          <mat-icon fontSet="material-icons-round">menu</mat-icon>
+        </button>
+        <div>
+          <h1 class="page-title">Inventario</h1>
+          <p class="page-sub">Bebidas · Insumos · Mobiliario · Limpieza</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button mat-raised-button color="primary" class="btn-nuevo" (click)="abrirAdd()">
+          <mat-icon fontSet="material-icons-round">add</mat-icon>
+          Agregar producto
+        </button>
+      </div>
+    </header>
+
+    <div class="page-content">
+
+      <!-- Alerta stock crítico -->
+      @if (countCritical() > 0) {
+        <div class="stock-alert">
+          <mat-icon fontSet="material-icons-round">warning_amber</mat-icon>
+          <span><strong>{{countCritical()}} productos</strong> están por debajo del stock mínimo y necesitan reposición urgente.</span>
+          <button class="alert-link" (click)="filtroEstado.set('critical')">Ver críticos →</button>
+        </div>
+      }
+
+      <!-- KPIs -->
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-icon purple"><mat-icon fontSet="material-icons-round">inventory_2</mat-icon></div>
+          <div>
+            <div class="kpi-val">{{countTotal()}}</div>
+            <div class="kpi-lbl">Productos registrados</div>
+            <div class="kpi-sub ok">4 categorías</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon green"><mat-icon fontSet="material-icons-round">check_circle</mat-icon></div>
+          <div>
+            <div class="kpi-val">{{countOk()}}</div>
+            <div class="kpi-lbl">Stock en buen nivel</div>
+            <div class="kpi-sub ok">{{countTotal() > 0 ? ((countOk() / countTotal()) * 100 | number:'1.0-0') : 0}}% del total</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon orange"><mat-icon fontSet="material-icons-round">warning_amber</mat-icon></div>
+          <div>
+            <div class="kpi-val">{{countLow()}}</div>
+            <div class="kpi-lbl">Stock bajo mínimo</div>
+            <div class="kpi-sub bad">Requieren atención</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon red"><mat-icon fontSet="material-icons-round">remove_shopping_cart</mat-icon></div>
+          <div>
+            <div class="kpi-val">{{countCritical()}}</div>
+            <div class="kpi-lbl">Sin stock / crítico</div>
+            <div class="kpi-sub bad">Reposición urgente</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="search-wrap">
+          <mat-icon fontSet="material-icons-round">search</mat-icon>
+          <input type="text" class="search-input" placeholder="Buscar producto, ID o proveedor…"
+            [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)">
+        </div>
+        <div class="cat-tabs">
+          <button class="cat-tab" [class.active]="filtroCat()==='all'" (click)="filtroCat.set('all')">
+            <mat-icon fontSet="material-icons-round">apps</mat-icon>Todos
+          </button>
+          @for (c of categorias; track c.id) {
+            <button class="cat-tab" [class]="filtroCat()===c.id ? 'active cat-tab ' + c.id : 'cat-tab'"
+                    (click)="filtroCat.set(c.id)">
+              <mat-icon fontSet="material-icons-round">{{c.icon}}</mat-icon>{{c.label}}
+            </button>
+          }
+        </div>
+        <div class="filtro-right">
+          <select class="filtro-select" [ngModel]="filtroEstado()" (ngModelChange)="filtroEstado.set($event)">
+            <option value="all">Todos los estados</option>
+            <option value="ok">Stock OK</option>
+            <option value="low">Stock bajo</option>
+            <option value="critical">Stock crítico</option>
+            <option value="out">Sin stock</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tabla -->
+      <div class="table-card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th>Stock actual</th>
+                <th>Estado</th>
+                <th>Unidad</th>
+                <th>Costo unit.</th>
+                <th>Última reposición</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of productosFiltrados(); track p.id) {
+                <tr class="table-row" (click)="abrirDetalle(p)">
+                  <td>
+                    <div class="prod-cell">
+                      <div class="prod-icon" [class]="getCatClass(p.cat)">
+                        <mat-icon fontSet="material-icons-round">{{getCatIcon(p.cat)}}</mat-icon>
+                      </div>
+                      <div>
+                        <div class="prod-nombre">{{p.nombre}}</div>
+                        <div class="prod-id">{{p.id}}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="cat-badge" [class]="getCatClass(p.cat)">{{getCatLabel(p.cat)}}</span>
+                  </td>
+                  <td>
+                    <div class="stock-cell">
+                      <div class="stock-nums">
+                        <span class="stock-val" [class.text-critical]="getEstado(p)==='critical'||getEstado(p)==='out'"
+                              [class.text-low]="getEstado(p)==='low'">{{p.stock}}</span>
+                        <span class="stock-max">/ {{p.max}}</span>
+                      </div>
+                      <div class="stock-bar-wrap">
+                        <div class="stock-bar-fill" [class]="'fill-' + getEstado(p)"
+                             [style.width.%]="stockPct(p)"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="estado-badge" [class]="getEstadoClass(getEstado(p))">
+                      {{getEstadoLabel(getEstado(p))}}
+                    </span>
+                  </td>
+                  <td class="td-secondary">{{p.unidad}}</td>
+                  <td class="td-precio">S/ {{p.precio | number:'1.2-2'}}</td>
+                  <td class="td-secondary">{{p.ultimaRepo}}</td>
+                  <td>
+                    <div class="acciones" (click)="$event.stopPropagation()">
+                      <button mat-icon-button matTooltip="Ajustar stock" (click)="abrirStock(p)">
+                        <mat-icon fontSet="material-icons-round">tune</mat-icon>
+                      </button>
+                      <button mat-icon-button matTooltip="Editar" (click)="abrirEdit(p)">
+                        <mat-icon fontSet="material-icons-round">edit</mat-icon>
+                      </button>
+                      <button mat-icon-button matTooltip="Eliminar" class="btn-delete" (click)="abrirDelete(p)">
+                        <mat-icon fontSet="material-icons-round">delete_outline</mat-icon>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+              @empty {
+                <tr><td colspan="8" class="empty-row">
+                  <mat-icon fontSet="material-icons-round">search_off</mat-icon>
+                  Sin resultados
+                </td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          Mostrando {{productosFiltrados().length}} de {{countTotal()}} productos
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL AGREGAR ══ -->
+@if (showAdd()) {
+  <div class="modal-overlay" (click)="showAdd.set(false)">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-icon"><mat-icon fontSet="material-icons-round">add_box</mat-icon></div>
+        <div>
+          <h3 class="modal-title">Agregar producto</h3>
+          <p class="modal-sub">Nuevo ítem al inventario</p>
+        </div>
+        <button mat-icon-button class="modal-close" (click)="showAdd.set(false)">
+          <mat-icon fontSet="material-icons-round">close</mat-icon>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Nombre del producto *</label>
+          <input type="text" class="form-input" [(ngModel)]="formAdd.nombre" placeholder="Ej: Inca Kola 500ml">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Categoría *</label>
+            <select class="form-input" [(ngModel)]="formAdd.cat">
+              <option value="">Seleccionar</option>
+              @for (c of categorias; track c.id) { <option [value]="c.id">{{c.label}}</option> }
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Unidad de medida</label>
+            <select class="form-input" [(ngModel)]="formAdd.unidad">
+              @for (u of unidades; track u) { <option [value]="u">{{u}}</option> }
+            </select>
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label>Stock inicial</label>
+            <input type="number" class="form-input" [(ngModel)]="formAdd.stock" min="0">
+          </div>
+          <div class="form-group">
+            <label>Stock mínimo</label>
+            <input type="number" class="form-input" [(ngModel)]="formAdd.min" min="0">
+          </div>
+          <div class="form-group">
+            <label>Stock máximo</label>
+            <input type="number" class="form-input" [(ngModel)]="formAdd.max" min="0">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Costo unitario (S/)</label>
+            <input type="number" class="form-input" [(ngModel)]="formAdd.precio" min="0" step="0.01">
+          </div>
+          <div class="form-group">
+            <label>Proveedor</label>
+            <input type="text" class="form-input" [(ngModel)]="formAdd.proveedor" placeholder="Nombre del proveedor">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Notas internas (opcional)</label>
+          <textarea class="form-input form-textarea" [(ngModel)]="formAdd.notas" rows="2" placeholder="Observaciones…"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button mat-stroked-button (click)="showAdd.set(false)">Cancelar</button>
+        <button mat-raised-button color="primary" (click)="agregarProducto()">
+          <mat-icon fontSet="material-icons-round">add_box</mat-icon>Agregar al inventario
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ══ MODAL EDITAR ══ -->
+@if (showEdit() && productoActivo()) {
+  <div class="modal-overlay" (click)="showEdit.set(false)">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-icon"><mat-icon fontSet="material-icons-round">edit</mat-icon></div>
+        <div>
+          <h3 class="modal-title">Editar producto</h3>
+          <p class="modal-sub">{{productoActivo()!.id}} · {{productoActivo()!.nombre}}</p>
+        </div>
+        <button mat-icon-button class="modal-close" (click)="showEdit.set(false)">
+          <mat-icon fontSet="material-icons-round">close</mat-icon>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Nombre del producto</label>
+          <input type="text" class="form-input" [(ngModel)]="formEdit.nombre">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Categoría</label>
+            <select class="form-input" [(ngModel)]="formEdit.cat">
+              @for (c of categorias; track c.id) { <option [value]="c.id">{{c.label}}</option> }
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Unidad</label>
+            <select class="form-input" [(ngModel)]="formEdit.unidad">
+              @for (u of unidades; track u) { <option [value]="u">{{u}}</option> }
+            </select>
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label>Stock mínimo</label>
+            <input type="number" class="form-input" [(ngModel)]="formEdit.min" min="0">
+          </div>
+          <div class="form-group">
+            <label>Stock máximo</label>
+            <input type="number" class="form-input" [(ngModel)]="formEdit.max" min="0">
+          </div>
+          <div class="form-group">
+            <label>Costo (S/)</label>
+            <input type="number" class="form-input" [(ngModel)]="formEdit.precio" min="0" step="0.01">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Proveedor</label>
+          <input type="text" class="form-input" [(ngModel)]="formEdit.proveedor">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button mat-stroked-button (click)="showEdit.set(false)">Cancelar</button>
+        <button mat-raised-button color="primary" (click)="guardarEdit()">
+          <mat-icon fontSet="material-icons-round">save</mat-icon>Guardar cambios
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ══ MODAL AJUSTAR STOCK ══ -->
+@if (showStock() && productoActivo()) {
+  <div class="modal-overlay" (click)="showStock.set(false)">
+    <div class="modal-card modal-sm" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-icon" [class.green-icon]="formStock.tipo==='entrada'" [class.red-icon]="formStock.tipo==='salida'">
+          <mat-icon fontSet="material-icons-round">{{formStock.tipo==='entrada'?'add_circle':'remove_circle'}}</mat-icon>
+        </div>
+        <div>
+          <h3 class="modal-title">Ajustar stock</h3>
+          <p class="modal-sub">{{productoActivo()!.nombre}} · Stock actual: {{productoActivo()!.stock}} {{productoActivo()!.unidad}}</p>
+        </div>
+        <button mat-icon-button class="modal-close" (click)="showStock.set(false)">
+          <mat-icon fontSet="material-icons-round">close</mat-icon>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="tipo-selector">
+          <button class="tipo-btn entrada" [class.active]="formStock.tipo==='entrada'" (click)="formStock.tipo='entrada'">
+            <mat-icon fontSet="material-icons-round">add_circle</mat-icon>Entrada
+          </button>
+          <button class="tipo-btn salida" [class.active]="formStock.tipo==='salida'" (click)="formStock.tipo='salida'">
+            <mat-icon fontSet="material-icons-round">remove_circle</mat-icon>Salida
+          </button>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Cantidad *</label>
+            <input type="number" class="form-input" [(ngModel)]="formStock.qty" min="1" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label>Razón</label>
+            <input type="text" class="form-input" [(ngModel)]="formStock.razon"
+              [placeholder]="formStock.tipo==='entrada' ? 'Ej: Compra / Reposición' : 'Ej: Consumo en cocina'">
+          </div>
+        </div>
+        @if (formStock.qty > 0) {
+          <div class="stock-preview" [class.entrada]="formStock.tipo==='entrada'" [class.salida]="formStock.tipo==='salida'">
+            <mat-icon fontSet="material-icons-round">{{formStock.tipo==='entrada'?'trending_up':'trending_down'}}</mat-icon>
+            Stock resultante: <strong>{{formStock.tipo==='entrada' ? productoActivo()!.stock + formStock.qty : productoActivo()!.stock - formStock.qty}} {{productoActivo()!.unidad}}</strong>
+          </div>
+        }
+      </div>
+      <div class="modal-footer">
+        <button mat-stroked-button (click)="showStock.set(false)">Cancelar</button>
+        <button mat-raised-button color="primary" (click)="ajustarStock()">
+          <mat-icon fontSet="material-icons-round">save</mat-icon>Confirmar ajuste
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ══ MODAL DETALLE ══ -->
+@if (showDetalle() && productoActivo()) {
+  <div class="modal-overlay" (click)="showDetalle.set(false)">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-icon" [class]="getCatClass(productoActivo()!.cat)">
+          <mat-icon fontSet="material-icons-round">{{getCatIcon(productoActivo()!.cat)}}</mat-icon>
+        </div>
+        <div>
+          <h3 class="modal-title">{{productoActivo()!.nombre}}</h3>
+          <p class="modal-sub">{{productoActivo()!.id}} · {{getCatLabel(productoActivo()!.cat)}}</p>
+        </div>
+        <button mat-icon-button class="modal-close" (click)="showDetalle.set(false)">
+          <mat-icon fontSet="material-icons-round">close</mat-icon>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-grid">
+          <div class="detail-cell">
+            <div class="detail-label">Stock actual</div>
+            <div class="detail-val" [class.text-critical]="getEstado(productoActivo()!)==='critical'||getEstado(productoActivo()!)==='out'">
+              {{productoActivo()!.stock}} {{productoActivo()!.unidad}}
+            </div>
+          </div>
+          <div class="detail-cell">
+            <div class="detail-label">Mín / Máx</div>
+            <div class="detail-val">{{productoActivo()!.min}} / {{productoActivo()!.max}}</div>
+          </div>
+          <div class="detail-cell">
+            <div class="detail-label">Costo unitario</div>
+            <div class="detail-val">S/ {{productoActivo()!.precio | number:'1.2-2'}}</div>
+          </div>
+          <div class="detail-cell">
+            <div class="detail-label">Estado</div>
+            <span class="estado-badge" [class]="getEstadoClass(getEstado(productoActivo()!))">
+              {{getEstadoLabel(getEstado(productoActivo()!))}}
+            </span>
+          </div>
+          <div class="detail-cell">
+            <div class="detail-label">Proveedor</div>
+            <div class="detail-val">{{productoActivo()!.proveedor}}</div>
+          </div>
+          <div class="detail-cell">
+            <div class="detail-label">Última reposición</div>
+            <div class="detail-val">{{productoActivo()!.ultimaRepo}}</div>
+          </div>
+        </div>
+
+        @if (productoActivo()!.notas) {
+          <div class="detail-nota">
+            <mat-icon fontSet="material-icons-round">info</mat-icon>
+            {{productoActivo()!.notas}}
+          </div>
+        }
+
+        <!-- Stock bar -->
+        <div class="detail-stock-bar">
+          <div class="dsb-label">
+            <span>Nivel de stock</span>
+            <span>{{stockPct(productoActivo()!)}}%</span>
+          </div>
+          <div class="dsb-track">
+            <div class="dsb-fill" [class]="'fill-' + getEstado(productoActivo()!)"
+                 [style.width.%]="stockPct(productoActivo()!)"></div>
+          </div>
+        </div>
+
+        <!-- Historial -->
+        @if (productoActivo()!.historial.length > 0) {
+          <div class="section-label">Últimos movimientos</div>
+          <div class="historial-list">
+            @for (m of productoActivo()!.historial; track m.fecha) {
+              <div class="historial-row" [class.entrada]="m.tipo==='entrada'" [class.salida]="m.tipo==='salida'">
+                <div class="hist-icon">
+                  <mat-icon fontSet="material-icons-round">{{m.tipo==='entrada'?'add_circle':'remove_circle'}}</mat-icon>
+                </div>
+                <div class="hist-info">
+                  <span class="hist-razon">{{m.razon}}</span>
+                  <span class="hist-meta">{{m.fecha}} · {{m.user}}</span>
+                </div>
+                <span class="hist-qty" [class.entrada]="m.tipo==='entrada'" [class.salida]="m.tipo==='salida'">
+                  {{m.tipo==='entrada'?'+':'-'}}{{m.qty}}
+                </span>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="no-historial">Sin movimientos registrados</p>
+        }
+      </div>
+      <div class="modal-footer">
+        <button mat-stroked-button (click)="showDetalle.set(false)">Cerrar</button>
+        <button mat-raised-button color="primary" (click)="showDetalle.set(false); abrirStock(productoActivo()!)">
+          <mat-icon fontSet="material-icons-round">tune</mat-icon>Ajustar stock
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ══ MODAL ELIMINAR ══ -->
+@if (showDelete() && productoActivo()) {
+  <div class="modal-overlay" (click)="showDelete.set(false)">
+    <div class="modal-card modal-sm" (click)="$event.stopPropagation()">
+      <div class="delete-icon">
+        <mat-icon fontSet="material-icons-round">delete_forever</mat-icon>
+      </div>
+      <h3 class="modal-title" style="text-align:center">Eliminar producto</h3>
+      <p class="modal-sub" style="text-align:center;margin-bottom:16px">
+        Estás a punto de eliminar <strong>{{productoActivo()!.nombre}}</strong>. Esta acción no se puede deshacer.
+      </p>
+      <div class="form-group" style="margin-bottom:0">
+        <label>Escribe <strong>ELIMINAR</strong> para confirmar</label>
+        <input type="text" class="form-input" [ngModel]="deleteConfirm()"
+               (ngModelChange)="deleteConfirm.set($event)" placeholder="ELIMINAR">
+      </div>
+      <div class="modal-footer" style="padding:16px 0 0">
+        <button mat-stroked-button (click)="showDelete.set(false)">Cancelar</button>
+        <button mat-raised-button color="warn" [disabled]="!canDelete" (click)="confirmarDelete()">
+          <mat-icon fontSet="material-icons-round">delete_forever</mat-icon>Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+}

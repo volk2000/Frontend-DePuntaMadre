@@ -1,0 +1,483 @@
+<!-- MESAS · Cevichería Punta Madre -->
+<div class="app-layout" [class.sidebar-collapsed]="sidebarCollapsed()">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><mat-icon fontSet="material-icons-round">restaurant</mat-icon></div>
+      <div class="logo-text">
+        <span class="logo-name">Cevichería</span>
+        <span class="logo-sub">Punta Madre</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      @for (item of navPrincipal; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+          @if (item.badge) { <span class="nav-badge">{{item.badge}}</span> }
+        </a>
+      }
+      <div class="nav-section-label">Gestión</div>
+      @for (item of navGestion; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+      <div class="nav-section-label">Análisis</div>
+      <div class="nav-item" [class.active]="statsMenuOpen()" (click)="toggleStats()" matRipple>
+        <mat-icon fontSet="material-icons-round">bar_chart</mat-icon>
+        <span class="nav-label">Estadísticas</span>
+        <mat-icon fontSet="material-icons-round" class="nav-chevron" [class.open]="statsMenuOpen()">expand_more</mat-icon>
+      </div>
+      @if (statsMenuOpen()) {
+        <div class="nav-submenu">
+          @for (sub of navEstadisticas; track sub.id) {
+            <a class="nav-subitem"
+               [class.active]="activeRoute() === sub.id"
+               (click)="navigate(sub.ruta); activeRoute.set(sub.id)"
+               matRipple>
+              <mat-icon fontSet="material-icons-round">{{ sub.icon }}</mat-icon>  <!-- ← esto faltaba -->
+              {{ sub.label }}
+            </a>
+          }
+        </div>
+      }
+      @for (item of navAnalisis; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+      <div class="nav-section-label">Vistas</div>
+      @for (item of navVistas; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar">WG</div>
+      <div class="user-info">
+        <span class="user-name">William García</span>
+        <span class="user-role">Administrador</span>
+      </div>
+      <button mat-icon-button (click)="logout()" matTooltip="Cerrar sesión">
+        <mat-icon fontSet="material-icons-round">logout</mat-icon>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <div class="main-wrap">
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button mat-icon-button (click)="toggleSidebar()" class="menu-btn">
+          <mat-icon fontSet="material-icons-round">menu</mat-icon>
+        </button>
+        <div>
+          <h1 class="page-title">Mesas</h1>
+          <p class="page-sub">Plano del local · Gestión en tiempo real</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button mat-raised-button color="primary" class="btn-nuevo" (click)="abrirAdd()">
+          <mat-icon fontSet="material-icons-round">add</mat-icon>
+          Agregar mesa
+        </button>
+      </div>
+    </header>
+
+    <div class="page-content">
+
+      <!-- KPIs -->
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-icon purple"><mat-icon fontSet="material-icons-round">table_restaurant</mat-icon></div>
+          <div>
+            <div class="kpi-val">{{countTotal()}}</div>
+            <div class="kpi-lbl">Total de mesas</div>
+            <div class="kpi-sub">{{totalAsientos()}} asientos</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon green"><mat-icon fontSet="material-icons-round">check_circle</mat-icon></div>
+          <div>
+            <div class="kpi-val">{{countFree()}}</div>
+            <div class="kpi-lbl">Libres ahora</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon violet"><mat-icon fontSet="material-icons-round">people</mat-icon></div>
+          <div>
+            <div class="kpi-val">{{countOccupied()}}</div>
+            <div class="kpi-lbl">Ocupadas</div>
+            <div class="kpi-sub">{{ocupacionPct()}}% ocupación</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon orange"><mat-icon fontSet="material-icons-round">event_available</mat-icon></div>
+          <div>
+            <div class="kpi-val">{{countReserved()}}</div>
+            <div class="kpi-lbl">Reservadas</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Content grid -->
+      <div class="content-grid">
+
+        <!-- Plano -->
+        <div class="floor-section">
+          <div class="floor-header">
+            <div>
+              <div class="floor-title">Plano del local</div>
+              <div class="floor-subtitle">{{countTotal()}} mesas · {{totalAsientos()}} asientos totales</div>
+            </div>
+            <div class="legend">
+              <div class="legend-item" (click)="filtroEstado.set('free')"     [class.active]="filtroEstado()==='free'">
+                <div class="legend-dot ld-free"></div>Libre
+              </div>
+              <div class="legend-item" (click)="filtroEstado.set('occupied')" [class.active]="filtroEstado()==='occupied'">
+                <div class="legend-dot ld-occupied"></div>Ocupada
+              </div>
+              <div class="legend-item" (click)="filtroEstado.set('reserved')" [class.active]="filtroEstado()==='reserved'">
+                <div class="legend-dot ld-reserved"></div>Reservada
+              </div>
+              <div class="legend-item" (click)="filtroEstado.set('disabled')" [class.active]="filtroEstado()==='disabled'">
+                <div class="legend-dot ld-disabled"></div>Inactiva
+              </div>
+              <div class="legend-item ver-todas" (click)="filtroEstado.set('all')">Ver todas</div>
+            </div>
+          </div>
+
+          <div class="floor-plan">
+            <div class="floor-zones">
+              @for (m of mesasFiltradas(); track m.id) {
+                <div class="table-card" [class]="getCardClass(m.estado)" (click)="abrirDetalle(m)" matRipple>
+                  <div class="tc-header">
+                    <div class="tc-num">{{m.num}}</div>
+                    <div class="tc-estado" [class]="getEstadoClass(m.estado)">
+                      <mat-icon fontSet="material-icons-round">{{getEstadoIcon(m.estado)}}</mat-icon>
+                      {{getEstadoLabel(m.estado)}}
+                    </div>
+                  </div>
+                  <div class="tc-nombre">{{m.nombre}}</div>
+                  <div class="tc-cap">
+                    <mat-icon fontSet="material-icons-round">people</mat-icon>
+                    {{m.cap}} personas
+                  </div>
+                  @if (m.estado === 'occupied' && m.desde) {
+                    <div class="tc-timer">
+                      <mat-icon fontSet="material-icons-round">schedule</mat-icon>
+                      Desde {{m.desde}}
+                    </div>
+                  }
+                  @if (m.estado === 'occupied' && m.pedido) {
+                    <div class="tc-pedido">{{m.pedido}}</div>
+                  }
+                  @if (m.estado === 'reserved') {
+                    <div class="tc-reserva">
+                      <mat-icon fontSet="material-icons-round">person</mat-icon>
+                      {{m.resNombre}} · {{m.resHora}}
+                    </div>
+                  }
+                  @if (m.estado === 'occupied' && m.mesero) {
+                    <div class="tc-mesero">
+                      <mat-icon fontSet="material-icons-round">person</mat-icon>
+                      {{m.mesero}}
+                    </div>
+                  }
+                </div>
+              }
+              <!-- Botón agregar -->
+              @if (filtroEstado() === 'all') {
+                <div class="add-table-btn" (click)="abrirAdd()" matRipple>
+                  <mat-icon fontSet="material-icons-round">add</mat-icon>
+                  <span>Agregar</span>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel lateral -->
+        <div class="side-panel">
+
+          <!-- Ocupación -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <span class="panel-title">Ocupación actual</span>
+            </div>
+            <div class="status-summary">
+              <div class="ss-row">
+                <div class="ss-dot ld-free"></div>
+                <span class="ss-label">Libres</span>
+                <span class="ss-val">{{countFree()}}</span>
+                <div class="ss-bar-wrap">
+                  <div class="ss-bar free" [style.width.%]="(countFree()/countTotal())*100"></div>
+                </div>
+              </div>
+              <div class="ss-row">
+                <div class="ss-dot ld-occupied"></div>
+                <span class="ss-label">Ocupadas</span>
+                <span class="ss-val">{{countOccupied()}}</span>
+                <div class="ss-bar-wrap">
+                  <div class="ss-bar occupied" [style.width.%]="(countOccupied()/countTotal())*100"></div>
+                </div>
+              </div>
+              <div class="ss-row">
+                <div class="ss-dot ld-reserved"></div>
+                <span class="ss-label">Reservadas</span>
+                <span class="ss-val">{{countReserved()}}</span>
+                <div class="ss-bar-wrap">
+                  <div class="ss-bar reserved" [style.width.%]="(countReserved()/countTotal())*100"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mesas en servicio -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <span class="panel-title">Mesas en servicio</span>
+              <button class="panel-link" (click)="navigate('/pedidos')">
+                Ver pedidos<mat-icon fontSet="material-icons-round">chevron_right</mat-icon>
+              </button>
+            </div>
+            <div class="active-tables">
+              @for (m of mesasOcupadas(); track m.id) {
+                <div class="at-row" (click)="abrirDetalle(m)">
+                  <div class="at-num">{{m.num}}</div>
+                  <div class="at-info">
+                    <span class="at-nombre">{{m.nombre}}</span>
+                    <span class="at-meta">{{m.pedido}}</span>
+                    <span class="at-mesero">
+                      <mat-icon fontSet="material-icons-round">person</mat-icon>
+                      {{m.mesero}} · desde {{m.desde}}
+                    </span>
+                  </div>
+                </div>
+              }
+              @empty {
+                <div class="at-empty">Sin mesas ocupadas</div>
+              }
+            </div>
+          </div>
+
+          <!-- Acciones rápidas -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <span class="panel-title">Acciones rápidas</span>
+            </div>
+            <div class="quick-actions">
+              <button class="qa-btn" (click)="abrirAdd()" matRipple>
+                <mat-icon fontSet="material-icons-round">add_circle</mat-icon>
+                Agregar nueva mesa
+              </button>
+              <button class="qa-btn qa-btn-free" (click)="liberarTodas()" matRipple>
+                <mat-icon fontSet="material-icons-round">cleaning_services</mat-icon>
+                Liberar todas las mesas
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL DETALLE / GESTIONAR MESA ══ -->
+@if (showDetalle() && mesaActiva()) {
+  <div class="modal-overlay" (click)="showDetalle.set(false)">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-icon" [class]="getCardClass(mesaActiva()!.estado)">
+          <mat-icon fontSet="material-icons-round">table_restaurant</mat-icon>
+        </div>
+        <div>
+          <h3 class="modal-title">{{mesaActiva()!.nombre}}</h3>
+          <p class="modal-sub">{{mesaActiva()!.cap}} personas · {{getEstadoLabel(mesaActiva()!.estado)}}</p>
+        </div>
+        <button mat-icon-button class="modal-close" (click)="showDetalle.set(false)">
+          <mat-icon fontSet="material-icons-round">close</mat-icon>
+        </button>
+      </div>
+      <div class="modal-body">
+
+        <!-- Mesa detail card -->
+        <div class="mesa-detail-card">
+          <div class="mdc-num" [class]="getCardClass(mesaActiva()!.estado)">{{mesaActiva()!.num}}</div>
+          <div>
+            <div class="mdc-nombre">{{mesaActiva()!.nombre}}</div>
+            <div class="mdc-meta">{{mesaActiva()!.cap}} personas · {{mesaActiva()!.id}}</div>
+          </div>
+        </div>
+
+        <!-- Selector estado -->
+        <div>
+          <div class="field-label">Estado de la mesa</div>
+          <div class="status-selector">
+            <button class="status-opt s-free" [class.selected]="estadoSeleccionado()==='free'"
+                    (click)="estadoSeleccionado.set('free')">
+              <mat-icon fontSet="material-icons-round">check_circle</mat-icon>Libre
+            </button>
+            <button class="status-opt s-occupied" [class.selected]="estadoSeleccionado()==='occupied'"
+                    (click)="estadoSeleccionado.set('occupied')">
+              <mat-icon fontSet="material-icons-round">people</mat-icon>Ocupada
+            </button>
+            <button class="status-opt s-reserved" [class.selected]="estadoSeleccionado()==='reserved'"
+                    (click)="estadoSeleccionado.set('reserved')">
+              <mat-icon fontSet="material-icons-round">event_available</mat-icon>Reservada
+            </button>
+            <button class="status-opt s-disabled" [class.selected]="estadoSeleccionado()==='disabled'"
+                    (click)="estadoSeleccionado.set('disabled')">
+              <mat-icon fontSet="material-icons-round">block</mat-icon>Inactiva
+            </button>
+          </div>
+        </div>
+
+        <!-- Info pedido activo -->
+        @if (mesaActiva()!.estado === 'occupied' && mesaActiva()!.pedido) {
+          <div class="pedido-info">
+            <mat-icon fontSet="material-icons-round">receipt_long</mat-icon>
+            <div>
+              <div class="pi-id">{{mesaActiva()!.pedido}}</div>
+              <div class="pi-meta">Mesero: {{mesaActiva()!.mesero}} · Desde {{mesaActiva()!.desde}}</div>
+            </div>
+            <button class="pi-link" (click)="navigate('/pedidos')">
+              Ver<mat-icon fontSet="material-icons-round">chevron_right</mat-icon>
+            </button>
+          </div>
+        }
+
+        <!-- Datos reserva -->
+        @if (estadoSeleccionado() === 'reserved') {
+          <div class="form-row">
+            <div class="form-group">
+              <label>Cliente</label>
+              <input type="text" class="form-input" [(ngModel)]="resNombreForm" placeholder="Nombre del cliente">
+            </div>
+            <div class="form-group">
+              <label>Hora de llegada</label>
+              <input type="time" class="form-input" [(ngModel)]="resHoraForm">
+            </div>
+          </div>
+        }
+
+      </div>
+      <div class="modal-footer">
+        <button mat-stroked-button color="warn" (click)="abrirDelete()">
+          <mat-icon fontSet="material-icons-round">delete</mat-icon>Eliminar
+        </button>
+        <div style="flex:1"></div>
+        <button mat-stroked-button (click)="showDetalle.set(false)">Cancelar</button>
+        <button mat-raised-button color="primary" (click)="guardarDetalle()">
+          <mat-icon fontSet="material-icons-round">save</mat-icon>Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ══ MODAL AGREGAR MESA ══ -->
+@if (showAdd()) {
+  <div class="modal-overlay" (click)="showAdd.set(false)">
+    <div class="modal-card modal-sm" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-icon">
+          <mat-icon fontSet="material-icons-round">add_circle</mat-icon>
+        </div>
+        <div>
+          <h3 class="modal-title">Agregar mesa</h3>
+          <p class="modal-sub">Nueva mesa al plano del local</p>
+        </div>
+        <button mat-icon-button class="modal-close" (click)="showAdd.set(false)">
+          <mat-icon fontSet="material-icons-round">close</mat-icon>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Número de mesa</label>
+            <input type="number" class="form-input" [(ngModel)]="formAdd.num" min="1">
+          </div>
+          <div class="form-group">
+            <label>Nombre / etiqueta</label>
+            <input type="text" class="form-input" [(ngModel)]="formAdd.nombre" placeholder="Ej: Terraza VIP">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Capacidad (personas)</label>
+          <select class="form-input" [(ngModel)]="formAdd.cap">
+            @for (c of capacidades; track c) { <option [value]="c">{{c}} personas</option> }
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Estado inicial</label>
+          <div class="status-selector">
+            <button class="status-opt s-free" [class.selected]="formAdd.estado==='free'"
+                    (click)="formAdd.estado='free'">
+              <mat-icon fontSet="material-icons-round">check_circle</mat-icon>Libre
+            </button>
+            <button class="status-opt s-disabled" [class.selected]="formAdd.estado==='disabled'"
+                    (click)="formAdd.estado='disabled'">
+              <mat-icon fontSet="material-icons-round">block</mat-icon>Inactiva
+            </button>
+          </div>
+        </div>
+        <div class="info-box">
+          <mat-icon fontSet="material-icons-round">info</mat-icon>
+          La mesa quedará visible en el plano. Puedes cambiar su estado en cualquier momento.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button mat-stroked-button (click)="showAdd.set(false)">Cancelar</button>
+        <button mat-raised-button color="primary" (click)="agregarMesa()">
+          <mat-icon fontSet="material-icons-round">add_circle</mat-icon>Agregar mesa
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ══ MODAL ELIMINAR ══ -->
+@if (showDelete() && mesaActiva()) {
+  <div class="modal-overlay" (click)="showDelete.set(false)">
+    <div class="modal-card modal-sm" (click)="$event.stopPropagation()">
+      <div class="delete-icon">
+        <mat-icon fontSet="material-icons-round">delete_forever</mat-icon>
+      </div>
+      <h3 class="modal-title" style="text-align:center">Eliminar mesa</h3>
+      <p class="modal-sub" style="text-align:center;margin-bottom:16px">
+        Estás a punto de eliminar <strong>{{mesaActiva()!.nombre}}</strong>. Esta acción no se puede deshacer.
+      </p>
+      @if (mesaActiva()!.estado === 'occupied') {
+        <div class="warn-box">
+          <mat-icon fontSet="material-icons-round">warning_amber</mat-icon>
+          <span>¡Mesa actualmente ocupada! Libera la mesa antes de eliminarla.</span>
+        </div>
+      }
+      <div class="form-group">
+        <label>Escribe <strong>ELIMINAR</strong> para confirmar</label>
+        <input type="text" class="form-input" [ngModel]="deleteConfirm()"
+               (ngModelChange)="deleteConfirm.set($event)" placeholder="ELIMINAR">
+      </div>
+      <div class="modal-footer" style="padding:16px 0 0">
+        <button mat-stroked-button (click)="showDelete.set(false)">Cancelar</button>
+        <button mat-raised-button color="warn" [disabled]="!canDelete" (click)="confirmarDelete()">
+          <mat-icon fontSet="material-icons-round">delete_forever</mat-icon>Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+}

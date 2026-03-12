@@ -1,0 +1,332 @@
+<!-- GESTIÓN DE USUARIOS · Cevichería Punta Madre -->
+<div class="app-layout" [class.sidebar-collapsed]="sidebarCollapsed()">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><mat-icon fontSet="material-icons-round">restaurant</mat-icon></div>
+      <div class="logo-text">
+        <span class="logo-name">Cevichería</span>
+        <span class="logo-sub">Punta Madre</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      @for (item of navPrincipal; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id" (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+          @if (item.badge) { <span class="nav-badge">{{item.badge}}</span> }
+        </a>
+      }
+      <div class="nav-section-label">Gestión</div>
+      @for (item of navGestion; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id" (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+      <div class="nav-section-label">Análisis</div>
+      <div class="nav-item" [class.active]="statsMenuOpen()" (click)="toggleStats()" matRipple>
+        <mat-icon fontSet="material-icons-round">bar_chart</mat-icon>
+        <span class="nav-label">Estadísticas</span>
+        <mat-icon fontSet="material-icons-round" class="nav-chevron" [class.open]="statsMenuOpen()">expand_more</mat-icon>
+      </div>
+      @if (statsMenuOpen()) {
+        <div class="nav-submenu">
+          @for (sub of navEstadisticas; track sub.id) {
+            <a class="nav-subitem"
+               [class.active]="activeRoute() === sub.id"
+               (click)="navigate(sub.ruta); activeRoute.set(sub.id)"
+               matRipple>
+              <mat-icon fontSet="material-icons-round">{{ sub.icon }}</mat-icon>  <!-- ← esto faltaba -->
+              {{ sub.label }}
+            </a>
+          }
+        </div>
+      }
+      @for (item of navAnalisis; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id" (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+      <div class="nav-section-label">Vistas</div>
+      @for (item of navVistas; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id" (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar">WG</div>
+      <div class="user-info">
+        <span class="user-name">William García</span>
+        <span class="user-role">Administrador</span>
+      </div>
+      <button mat-icon-button (click)="logout()" matTooltip="Cerrar sesión">
+        <mat-icon fontSet="material-icons-round">logout</mat-icon>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button mat-icon-button (click)="toggleSidebar()" class="menu-btn">
+          <mat-icon fontSet="material-icons-round">menu</mat-icon>
+        </button>
+        <div>
+          <h1 class="page-title">Gestión de Usuarios</h1>
+          <p class="page-sub">Administra el equipo de trabajo</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button mat-stroked-button class="btn-nuevo cocinero" (click)="abrirModal('Cocinero')">
+          <mat-icon fontSet="material-icons-round">outdoor_grill</mat-icon>
+          Nuevo cocinero
+        </button>
+        <button mat-raised-button color="primary" class="btn-nuevo" (click)="abrirModal('Mesero')">
+          <mat-icon fontSet="material-icons-round">person_add</mat-icon>
+          Nuevo mesero
+        </button>
+      </div>
+    </header>
+
+    <div class="page-content">
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon purple"><mat-icon fontSet="material-icons-round">group</mat-icon></div>
+          <div class="stat-body">
+            <div class="stat-value">{{usuarios().length}}</div>
+            <div class="stat-label">Total usuarios</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><mat-icon fontSet="material-icons-round">check_circle</mat-icon></div>
+          <div class="stat-body">
+            <div class="stat-value">{{totalActivos()}}</div>
+            <div class="stat-label">Activos</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange"><mat-icon fontSet="material-icons-round">table_restaurant</mat-icon></div>
+          <div class="stat-body">
+            <div class="stat-value">{{totalMeseros()}}</div>
+            <div class="stat-label">Meseros</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon gray"><mat-icon fontSet="material-icons-round">block</mat-icon></div>
+          <div class="stat-body">
+            <div class="stat-value">{{totalInactivos()}}</div>
+            <div class="stat-label">Inactivos</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filtros -->
+      <div class="filtros-card">
+        <div class="search-wrap">
+          <mat-icon fontSet="material-icons-round">search</mat-icon>
+          <input type="text" class="search-input" placeholder="Buscar por nombre o usuario..."
+            [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)">
+        </div>
+        <div class="filtros-right">
+          <div class="filtro-group">
+            <label>Rol</label>
+            <select class="filtro-select" [ngModel]="filtroRol()" (ngModelChange)="filtroRol.set($event)">
+              @for (r of roles; track r) { <option [value]="r">{{r}}</option> }
+            </select>
+          </div>
+          <div class="filtro-group">
+            <label>Estado</label>
+            <select class="filtro-select" [ngModel]="filtroEstado()" (ngModelChange)="filtroEstado.set($event)">
+              @for (e of estados; track e) { <option [value]="e">{{e}}</option> }
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla -->
+      <div class="table-card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th>Username</th>
+                <th>Rol</th>
+                <th>Ingreso</th>
+                <th>Credenciales</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (u of usuariosFiltrados(); track u.id) {
+                <tr>
+                  <td>
+                    <div class="user-cell">
+                      <div class="user-avatar-sm" [style.background]="u.color+'22'" [style.color]="u.color">{{u.initials}}</div>
+                      <span class="user-nombre">{{u.nombre}} {{u.apellido}}</span>
+                    </div>
+                  </td>
+                  <td class="td-username">&#64;{{u.username}}</td>
+                  <td><span class="rol-chip" [class]="getRolClass(u.rol)">{{u.rol}}</span></td>
+                  <td class="td-fecha">{{u.ingreso}}</td>
+                  <td>
+                    @if (u.rol === 'Mesero' && u.expiraEn) {
+                      <div class="expira-badge">
+                        <mat-icon fontSet="material-icons-round">schedule</mat-icon>
+                        Expira: {{u.expiraEn}}
+                      </div>
+                    } @else if (u.rol === 'Cocinero') {
+                      <span class="permanente-badge">
+                        <mat-icon fontSet="material-icons-round">lock</mat-icon>
+                        Permanente
+                      </span>
+                    } @else {
+                      <span class="td-fecha">—</span>
+                    }
+                  </td>
+                  <td>
+                    <button class="estado-toggle" [class.activo]="u.estado==='Activo'"
+                      (click)="toggleEstado(u)" [disabled]="u.rol==='Administrador'" matRipple>
+                      <span class="estado-dot"></span>{{u.estado}}
+                    </button>
+                  </td>
+                  <td>
+                    <div class="acciones">
+                      @if (u.rol !== 'Administrador') {
+                        <button mat-icon-button matTooltip="Editar" (click)="abrirModal(u.rol === 'Cocinero' ? 'Cocinero' : 'Mesero', u)">
+                          <mat-icon fontSet="material-icons-round">edit</mat-icon>
+                        </button>
+                        <button mat-icon-button matTooltip="Eliminar" class="btn-delete" (click)="confirmarEliminar(u)">
+                          <mat-icon fontSet="material-icons-round">delete_outline</mat-icon>
+                        </button>
+                      } @else {
+                        <span class="td-fecha">—</span>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+              @empty {
+                <tr>
+                  <td colspan="8" class="empty-row">
+                    <mat-icon fontSet="material-icons-round">search_off</mat-icon>
+                    <span>No se encontraron usuarios</span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          Mostrando {{usuariosFiltrados().length}} de {{usuarios().length}} usuarios
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL crear/editar ── -->
+@if (showModal()) {
+  <div class="modal-overlay" (click)="cerrarModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-icon" [class.cocinero]="rolModal()==='Cocinero'">
+          <mat-icon fontSet="material-icons-round">{{rolModal()==='Cocinero' ? 'outdoor_grill' : 'person_add'}}</mat-icon>
+        </div>
+        <div>
+          <h3 class="modal-title">{{editandoId() ? 'Editar' : 'Nuevo'}} {{rolModal()}}</h3>
+          <p class="modal-sub">
+            @if (rolModal()==='Mesero') { Credenciales temporales — expiran en 24 horas }
+            @else { Credenciales permanentes }
+          </p>
+        </div>
+        <button mat-icon-button class="modal-close" (click)="cerrarModal()">
+          <mat-icon fontSet="material-icons-round">close</mat-icon>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nombre *</label>
+            <input type="text" class="form-input" [(ngModel)]="form.nombre" (ngModelChange)="autoUsername()" placeholder="Ej: Carlos">
+          </div>
+          <div class="form-group">
+            <label>Apellido *</label>
+            <input type="text" class="form-input" [(ngModel)]="form.apellido" (ngModelChange)="autoUsername()" placeholder="Ej: Mendoza">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Usuario (auto-generado)</label>
+            <input type="text" class="form-input" [(ngModel)]="form.username" placeholder="cmendoza">
+          </div>
+          <div class="form-group">
+            <label>{{editandoId() ? 'Nueva contraseña (opcional)' : 'Contraseña *'}}</label>
+            <input type="password" class="form-input" [(ngModel)]="form.password" placeholder="••••••••">
+          </div>
+        </div>
+        <div class="form-row">
+          @if (rolModal()==='Mesero') {
+            <div class="form-group">
+              <label>Credenciales</label>
+              <div class="info-box">
+                <mat-icon fontSet="material-icons-round">schedule</mat-icon>
+                Expiran automáticamente en 24h
+              </div>
+            </div>
+          } @else {
+            <div class="form-group">
+              <label>Credenciales</label>
+              <div class="info-box permanente">
+                <mat-icon fontSet="material-icons-round">lock</mat-icon>
+                Permanentes — no expiran
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button mat-stroked-button (click)="cerrarModal()">Cancelar</button>
+        <button mat-raised-button color="primary" (click)="guardar()">
+          <mat-icon fontSet="material-icons-round">save</mat-icon>
+          {{editandoId() ? 'Guardar cambios' : 'Crear ' + rolModal()}}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ── MODAL eliminar ── -->
+@if (showDeleteModal()) {
+  <div class="modal-overlay" (click)="showDeleteModal.set(false)">
+    <div class="modal-card modal-sm" (click)="$event.stopPropagation()">
+      <div class="delete-icon">
+        <mat-icon fontSet="material-icons-round">delete_outline</mat-icon>
+      </div>
+      <h3 class="modal-title" style="text-align:center">¿Eliminar usuario?</h3>
+      <p class="modal-sub" style="text-align:center;margin-bottom:24px">
+        Estás a punto de eliminar a <strong>{{usuarioAEliminar()?.nombre}} {{usuarioAEliminar()?.apellido}}</strong>. Esta acción no se puede deshacer.
+      </p>
+      <div class="modal-footer">
+        <button mat-stroked-button (click)="showDeleteModal.set(false)">Cancelar</button>
+        <button mat-raised-button color="warn" (click)="eliminar()">
+          <mat-icon fontSet="material-icons-round">delete</mat-icon>
+          Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+}

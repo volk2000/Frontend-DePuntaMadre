@@ -1,0 +1,469 @@
+<!-- ESTADÍSTICAS POR PLATO · Cevichería Punta Madre -->
+<div class="app-layout" [class.sidebar-collapsed]="sidebarCollapsed()">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><mat-icon fontSet="material-icons-round">restaurant</mat-icon></div>
+      <div class="logo-text">
+        <span class="logo-name">Cevichería</span>
+        <span class="logo-sub">Punta Madre</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      @for (item of navPrincipal; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+          @if (item.badge) { <span class="nav-badge">{{item.badge}}</span> }
+        </a>
+      }
+      <div class="nav-section-label">Gestión</div>
+      @for (item of navGestion; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+      <div class="nav-section-label">Análisis</div>
+      <div class="nav-item" [class.active]="statsMenuOpen()" (click)="toggleStats()" matRipple>
+        <mat-icon fontSet="material-icons-round">bar_chart</mat-icon>
+        <span class="nav-label">Estadísticas</span>
+        <mat-icon fontSet="material-icons-round" class="nav-chevron" [class.open]="statsMenuOpen()">expand_more</mat-icon>
+      </div>
+      @if (statsMenuOpen()) {
+        <div class="nav-submenu">
+          @for (sub of navEstadisticas; track sub.id) {
+            <a class="nav-subitem" [class.active]="activeRoute()===sub.id"
+               (click)="navigate(sub.ruta);activeRoute.set(sub.id)" matRipple>
+              <mat-icon fontSet="material-icons-round">{{sub.icon}}</mat-icon>
+              {{sub.label}}
+            </a>
+          }
+        </div>
+      }
+      @for (item of navAnalisis; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+      <div class="nav-section-label">Vistas</div>
+      @for (item of navVistas; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar">WG</div>
+      <div class="user-info">
+        <span class="user-name">William García</span>
+        <span class="user-role">Administrador</span>
+      </div>
+      <button mat-icon-button (click)="logout()" matTooltip="Cerrar sesión">
+        <mat-icon fontSet="material-icons-round">logout</mat-icon>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <div class="main-wrap">
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button mat-icon-button (click)="toggleSidebar()" class="menu-btn">
+          <mat-icon fontSet="material-icons-round">menu</mat-icon>
+        </button>
+        <div>
+          <h1 class="page-title">Estadísticas por Platos</h1>
+          <p class="page-sub">Platos más y menos consumidos · rendimiento por categoría</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="period-tabs">
+          <button class="period-tab" [class.active]="periodo()==='week'"    (click)="setPeriodo('week')">Semana</button>
+          <button class="period-tab" [class.active]="periodo()==='month'"   (click)="setPeriodo('month')">Mes</button>
+          <button class="period-tab" [class.active]="periodo()==='quarter'" (click)="setPeriodo('quarter')">Trimestre</button>
+        </div>
+        <button mat-stroked-button class="btn-export" (click)="showExportModal.set(true)">
+          <mat-icon fontSet="material-icons-round">download</mat-icon>Exportar
+        </button>
+      </div>
+    </header>
+
+    <div class="page-content">
+
+      <!-- KPIs -->
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap purple"><mat-icon fontSet="material-icons-round">restaurant_menu</mat-icon></div>
+          <div class="kpi-label">Platos vendidos</div>
+          <div class="kpi-val">{{kpis().totalUnits | number}}</div>
+          <div class="kpi-footer">
+            <span class="kpi-badge up"><mat-icon fontSet="material-icons-round">arrow_upward</mat-icon>+9%</span>
+            <span class="kpi-vs">vs. período anterior</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap green"><mat-icon fontSet="material-icons-round">emoji_events</mat-icon></div>
+          <div class="kpi-label">Plato estrella</div>
+          <div class="kpi-val kpi-val-sm">{{kpis().top.emoji}} {{kpis().top.name}}</div>
+          <div class="kpi-footer">
+            <span class="kpi-badge up"><mat-icon fontSet="material-icons-round">arrow_upward</mat-icon>+{{kpis().top.delta}}%</span>
+            <span class="kpi-vs">{{scaledUnits(kpis().top)}} pedidos</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap orange"><mat-icon fontSet="material-icons-round">warning_amber</mat-icon></div>
+          <div class="kpi-label">Menos pedido</div>
+          <div class="kpi-val kpi-val-sm">{{kpis().bot.emoji}} {{kpis().bot.name}}</div>
+          <div class="kpi-footer">
+            <span class="kpi-badge down"><mat-icon fontSet="material-icons-round">arrow_downward</mat-icon>{{kpis().bot.delta}}%</span>
+            <span class="kpi-vs">{{scaledUnits(kpis().bot)}} pedidos</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap teal"><mat-icon fontSet="material-icons-round">trending_up</mat-icon></div>
+          <div class="kpi-label">En tendencia</div>
+          <div class="kpi-val">{{kpis().rising}} platos</div>
+          <div class="kpi-footer">
+            <span class="kpi-badge up"><mat-icon fontSet="material-icons-round">arrow_upward</mat-icon>>+10%</span>
+            <span class="kpi-vs">este período</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chips de categoría -->
+      <div class="cat-chips">
+        @for (c of CATS; track c.id) {
+          <button class="cat-chip" [class.active]="currentCat()===c.id"
+            [style.background]="currentCat()===c.id ? c.color : ''"
+            [style.border-color]="currentCat()===c.id ? c.color : ''"
+            [style.color]="currentCat()===c.id ? 'white' : ''"
+            (click)="setCat(c.id)">
+            <div class="chip-dot" [style.background]="currentCat()===c.id ? 'rgba(255,255,255,.7)' : c.color"></div>
+            {{c.label}}
+          </button>
+        }
+      </div>
+
+      <!-- Top / Bottom rankings -->
+      <div class="grid-2">
+
+        <!-- Más consumidos -->
+        <div class="chart-card">
+          <div class="card-header">
+            <div>
+              <div class="chart-title">🏆 Más consumidos</div>
+              <div class="chart-sub">{{PERIODS_META[periodo()].topSub}}</div>
+            </div>
+            <div class="card-badge success">
+              <mat-icon fontSet="material-icons-round">trending_up</mat-icon>Alta demanda
+            </div>
+          </div>
+          <div class="ranking-list">
+            @for (d of topList(); track d.id; let i = $index) {
+              <div class="rank-item" (click)="openDishModal(d)">
+                <div class="rank-pos" [class]="posCls(i)">{{i + 1}}</div>
+                <div class="rank-info">
+                  <div class="rank-name">{{d.emoji}} {{d.name}}</div>
+                  <span class="rank-cat" [style.color]="catMeta(d.cat).color">{{catMeta(d.cat).label}}</span>
+                </div>
+                <div class="rank-bar-col">
+                  <div class="rank-bar-track">
+                    <div class="rank-bar-fill" [style.width.%]="rankBarPct(d, topList())" [style.background]="catMeta(d.cat).color"></div>
+                  </div>
+                </div>
+                <div class="rank-stats">
+                  <span class="rank-units">{{scaledUnits(d)}}</span>
+                  <span class="rank-revenue">S/ {{scaledRevenue(d) | number}}</span>
+                  <span class="rank-delta" [class]="deltaDir(d.delta)">{{deltaSign(d.delta)}}{{d.delta}}%</span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Menos consumidos -->
+        <div class="chart-card">
+          <div class="card-header">
+            <div>
+              <div class="chart-title">📉 Menos consumidos</div>
+              <div class="chart-sub">{{PERIODS_META[periodo()].botSub}}</div>
+            </div>
+            <div class="card-badge error">
+              <mat-icon fontSet="material-icons-round">trending_down</mat-icon>Baja demanda
+            </div>
+          </div>
+          <div class="ranking-list">
+            @for (d of botList(); track d.id; let i = $index) {
+              <div class="rank-item" (click)="openDishModal(d)">
+                <div class="rank-pos low">↓</div>
+                <div class="rank-info">
+                  <div class="rank-name">{{d.emoji}} {{d.name}}</div>
+                  <span class="rank-cat" [style.color]="catMeta(d.cat).color">{{catMeta(d.cat).label}}</span>
+                </div>
+                <div class="rank-bar-col">
+                  <div class="rank-bar-track">
+                    <div class="rank-bar-fill error-fill" [style.width.%]="botBarPct(d, botList())"></div>
+                  </div>
+                </div>
+                <div class="rank-stats">
+                  <span class="rank-units">{{scaledUnits(d)}}</span>
+                  <span class="rank-revenue">S/ {{scaledRevenue(d) | number}}</span>
+                  <span class="rank-delta" [class]="deltaDir(d.delta)">{{deltaSign(d.delta)}}{{d.delta}}%</span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Donut categoría + Tendencias -->
+      <div class="grid-2">
+
+        <!-- Donut -->
+        <div class="chart-card">
+          <div class="card-header">
+            <div>
+              <div class="chart-title">Ventas por categoría</div>
+              <div class="chart-sub">Distribución de pedidos · {{PERIODS_META[periodo()].label}}</div>
+            </div>
+          </div>
+          <div class="donut-section">
+            <div [innerHTML]="donutSvg()"></div>
+            <div class="cat-legend">
+              @for (c of catLegend(); track c.id) {
+                <div class="cat-leg-item">
+                  <div class="cat-leg-dot" [style.background]="c.color"></div>
+                  <span class="cat-leg-name">{{c.label}}</span>
+                  <span class="cat-leg-pct" [style.color]="c.color">{{c.pct}}%</span>
+                  <span class="cat-leg-val">{{c.val}}</span>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Tendencias top 5 -->
+        <div class="chart-card">
+          <div class="card-header">
+            <div>
+              <div class="chart-title">Tendencia semanal</div>
+              <div class="chart-sub">Top 5 platos · últimas 8 semanas</div>
+            </div>
+          </div>
+          <div class="trend-grid">
+            @for (d of top5(); track d.id) {
+              <div class="trend-row">
+                <span class="trend-emoji">{{d.emoji}}</span>
+                <span class="trend-name">{{d.name}}</span>
+                <div [innerHTML]="trendSparkSvg(d)"></div>
+                <span class="trend-val">{{d.units}}</span>
+                <span class="trend-delta" [class]="deltaDir(d.delta)">{{deltaSign(d.delta)}}{{d.delta}}%</span>
+              </div>
+            }
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Tabla completa -->
+      <div class="chart-card">
+        <div class="card-header">
+          <div>
+            <div class="chart-title">Todos los platos</div>
+            <div class="chart-sub">{{currentCat()==='all' ? 'Todos los platos' : catMeta(currentCat()).label}} · {{PERIODS_META[periodo()].label}}</div>
+          </div>
+          <div class="table-controls">
+            <div class="search-wrap">
+              <mat-icon fontSet="material-icons-round" class="search-icon">search</mat-icon>
+              <input class="search-input" type="text" placeholder="Buscar plato…"
+                [value]="searchQuery()" (input)="setSearch($any($event.target).value)">
+            </div>
+            <select class="sort-select" [value]="currentSort()" (change)="setSort($any($event.target).value)">
+              <option value="units-desc">Mayor a menor pedidos</option>
+              <option value="units-asc">Menor a mayor pedidos</option>
+              <option value="revenue-desc">Mayor ingreso</option>
+              <option value="name-asc">Nombre A→Z</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="dishes-table">
+            <thead>
+              <tr>
+                <th>Plato</th>
+                <th>Categoría</th>
+                <th>Pedidos</th>
+                <th>Ingresos</th>
+                <th>Precio</th>
+                <th>Tendencia</th>
+                <th>vs anterior</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (d of tablePaged(); track d.id) {
+                <tr>
+                  <td>
+                    <div class="dish-cell">
+                      <span class="dish-emoji">{{d.emoji}}</span>
+                      <span class="dish-name">{{d.name}}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="dish-cat-tag" [style.background]="catMeta(d.cat).color + '18'" [style.color]="catMeta(d.cat).color">
+                      {{catMeta(d.cat).label}}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="perf-bar">
+                      <span class="perf-num">{{scaledUnits(d)}}</span>
+                      <div class="perf-track">
+                        <div class="perf-fill" [style.width.%]="perfPct(d)" [style.background]="catMeta(d.cat).color"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="td-revenue">S/ {{scaledRevenue(d) | number}}</td>
+                  <td class="td-price">S/ {{d.price}}</td>
+                  <td><div [innerHTML]="sparkSvg(d)"></div></td>
+                  <td>
+                    <span class="rank-delta" [class]="deltaDir(d.delta)">{{deltaSign(d.delta)}}{{d.delta}}%</span>
+                  </td>
+                  <td>
+                    <button class="btn-detail" (click)="openDishModal(d)" matTooltip="Ver detalle">
+                      <mat-icon fontSet="material-icons-round">open_in_new</mat-icon>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <span class="table-info">{{tableInfo()}}</span>
+          <div class="pagination">
+            <button class="page-btn" [disabled]="tablePage()===0" (click)="prevPage()">
+              <mat-icon fontSet="material-icons-round">chevron_left</mat-icon>
+            </button>
+            @for (p of pageArray(); track p) {
+              <button class="page-btn" [class.active]="tablePage()===p" (click)="goPage(p)">{{p+1}}</button>
+            }
+            <button class="page-btn" [disabled]="tablePage()===totalPages()-1" (click)="nextPage()">
+              <mat-icon fontSet="material-icons-round">chevron_right</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL DETALLE PLATO ══ -->
+@if (selectedDish()) {
+  <div class="modal-overlay" (click)="closeDishModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-icon"><mat-icon fontSet="material-icons-round">restaurant_menu</mat-icon></div>
+        <div>
+          <h3 class="modal-title">{{selectedDish()!.name}}</h3>
+          <p class="modal-sub">{{catMeta(selectedDish()!.cat).label}} · {{PERIODS_META[periodo()].label}}</p>
+        </div>
+        <button mat-icon-button class="modal-close" (click)="closeDishModal()">
+          <mat-icon fontSet="material-icons-round">close</mat-icon>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="dish-hero">
+          <span class="dish-hero-emoji">{{selectedDish()!.emoji}}</span>
+          <div>
+            <div class="dish-hero-name">{{selectedDish()!.name}}</div>
+            <div class="dish-hero-cat" [style.color]="catMeta(selectedDish()!.cat).color">
+              {{catMeta(selectedDish()!.cat).label}} · S/ {{selectedDish()!.price}} por plato
+            </div>
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-box-val">{{scaledUnits(selectedDish()!)}}</div>
+            <div class="stat-box-lbl">Pedidos</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-val">S/ {{scaledRevenue(selectedDish()!) | number}}</div>
+            <div class="stat-box-lbl">Ingresos</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-val" [class]="deltaDir(selectedDish()!.delta)">
+              {{deltaSign(selectedDish()!.delta)}}{{selectedDish()!.delta}}%
+            </div>
+            <div class="stat-box-lbl">vs. anterior</div>
+          </div>
+        </div>
+        <div class="modal-spark-section">
+          <div class="modal-spark-title">Tendencia — últimas 8 semanas</div>
+          <div [innerHTML]="modalSparkSvg()"></div>
+        </div>
+        <div class="modal-insight" [class]="deltaDir(selectedDish()!.delta)">
+          <mat-icon fontSet="material-icons-round">{{selectedDish()!.delta > 0 ? 'trending_up' : selectedDish()!.delta < 0 ? 'trending_down' : 'trending_flat'}}</mat-icon>
+          {{modalInsight(deltaDir(selectedDish()!.delta))}}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button mat-stroked-button (click)="closeDishModal()">Cerrar</button>
+        <button mat-raised-button color="primary" (click)="closeDishModal()">
+          <mat-icon fontSet="material-icons-round">bar_chart</mat-icon>Ver estadísticas completas
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ══ MODAL EXPORTAR ══ -->
+@if (showExportModal()) {
+  <div class="modal-overlay" (click)="showExportModal.set(false)">
+    <div class="modal-card modal-sm" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-icon"><mat-icon fontSet="material-icons-round">download</mat-icon></div>
+        <div>
+          <h3 class="modal-title">Exportar reporte</h3>
+          <p class="modal-sub">Rendimiento de platos del menú</p>
+        </div>
+        <button mat-icon-button class="modal-close" (click)="showExportModal.set(false)">
+          <mat-icon fontSet="material-icons-round">close</mat-icon>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="export-formats">
+          <div class="export-opt" [class.selected]="selectedExportFmt()==='excel'" (click)="setExportFmt('excel')">
+            <mat-icon fontSet="material-icons-round" style="color:#2E7D32">table_view</mat-icon>
+            <span>Excel</span>
+          </div>
+          <div class="export-opt" [class.selected]="selectedExportFmt()==='pdf'" (click)="setExportFmt('pdf')">
+            <mat-icon fontSet="material-icons-round" style="color:#C62828">picture_as_pdf</mat-icon>
+            <span>PDF</span>
+          </div>
+          <div class="export-opt" [class.selected]="selectedExportFmt()==='csv'" (click)="setExportFmt('csv')">
+            <mat-icon fontSet="material-icons-round" style="color:#1565C0">code</mat-icon>
+            <span>CSV</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button mat-stroked-button (click)="showExportModal.set(false)">Cancelar</button>
+        <button mat-raised-button color="primary" (click)="showExportModal.set(false)">
+          <mat-icon fontSet="material-icons-round">download</mat-icon>Descargar
+        </button>
+      </div>
+    </div>
+  </div>
+}

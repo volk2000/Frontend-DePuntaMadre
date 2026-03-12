@@ -1,0 +1,633 @@
+<!-- ================================================================
+     SATISFACCIÓN DEL CLIENTE · Cevichería Punta Madre · Angular 19
+     ================================================================ -->
+
+<div class="app-layout" [class.sidebar-collapsed]="sidebarCollapsed()">
+
+  <!-- ══════════════════════════════════════════════════════════
+       SIDEBAR
+  ══════════════════════════════════════════════════════════ -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <mat-icon fontSet="material-icons-round">restaurant</mat-icon>
+      </div>
+      <div class="logo-text">
+        <span class="logo-name">Cevichería</span>
+        <span class="logo-sub">Punta Madre</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      @for (item of navPrincipal; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta); activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+          @if (item.badge) { <span class="nav-badge">{{item.badge}}</span> }
+        </a>
+      }
+
+      <div class="nav-section-label">Gestión</div>
+      @for (item of navGestion; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta); activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+
+      <div class="nav-section-label">Análisis</div>
+
+      <div class="nav-item" [class.active]="statsMenuOpen()" (click)="toggleStats()" matRipple>
+        <mat-icon fontSet="material-icons-round">bar_chart</mat-icon>
+        <span class="nav-label">Estadísticas</span>
+        <mat-icon fontSet="material-icons-round" class="nav-chevron" [class.open]="statsMenuOpen()">expand_more</mat-icon>
+      </div>
+      @if (statsMenuOpen()) {
+        <div class="nav-submenu">
+          @for (sub of navEstadisticas; track sub.id) {
+            <a class="nav-subitem" [class.active]="activeRoute()===sub.id"
+               (click)="navigate(sub.ruta); activeRoute.set(sub.id)" matRipple>
+              <mat-icon fontSet="material-icons-round">{{sub.icon}}</mat-icon>
+              {{sub.label}}
+            </a>
+          }
+        </div>
+      }
+
+      @for (item of navAnalisis; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta); activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+
+      <div class="nav-section-label">Vistas</div>
+      @for (item of navVistas; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta); activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-user">
+      <div class="user-avatar">WG</div>
+      <div class="user-info">
+        <span class="user-name">William García</span>
+        <span class="user-role">Administrador</span>
+      </div>
+      <button mat-icon-button (click)="logout()" matTooltip="Cerrar sesión">
+        <mat-icon fontSet="material-icons-round">logout</mat-icon>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ══════════════════════════════════════════════════════════
+       MAIN
+  ══════════════════════════════════════════════════════════ -->
+  <div class="main-wrap">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button mat-icon-button (click)="toggleSidebar()" class="menu-btn">
+          <mat-icon fontSet="material-icons-round">menu</mat-icon>
+        </button>
+        <div>
+          <h1 class="page-title">Satisfacción del Cliente</h1>
+          <p class="page-sub">Reseñas · calificaciones · dimensiones de experiencia</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="period-tabs">
+          <button class="period-tab" [class.active]="period()==='week'"    (click)="setPeriod('week')">Semana</button>
+          <button class="period-tab" [class.active]="period()==='month'"   (click)="setPeriod('month')">Mes</button>
+          <button class="period-tab" [class.active]="period()==='quarter'" (click)="setPeriod('quarter')">Trimestre</button>
+        </div>
+        <button mat-stroked-button class="btn-export" (click)="openExportModal()">
+          <mat-icon fontSet="material-icons-round">download</mat-icon>
+          Exportar
+        </button>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <div class="page-content">
+
+      <!-- ── KPI ROW ── -->
+      <div class="kpi-row">
+
+        <!-- Nota general -->
+        <div class="kpi-card">
+          <div class="kpi-icon gold">
+            <mat-icon fontSet="material-icons-round">star</mat-icon>
+          </div>
+          <div class="kpi-label">Nota general</div>
+          <div class="kpi-val">{{dimScores()['overall']}} ★</div>
+          <div class="kpi-footer">
+            <span class="kpi-badge up">
+              <mat-icon fontSet="material-icons-round">arrow_upward</mat-icon>
+              +{{dimDeltas()['overall']}}%
+            </span>
+            <span class="kpi-vs">vs. período anterior</span>
+          </div>
+        </div>
+
+        <!-- Reseñas recibidas -->
+        <div class="kpi-card">
+          <div class="kpi-icon purple">
+            <mat-icon fontSet="material-icons-round">rate_review</mat-icon>
+          </div>
+          <div class="kpi-label">Reseñas recibidas</div>
+          <div class="kpi-val">{{totalReviews()}}</div>
+          <div class="kpi-footer">
+            <span class="kpi-badge up">
+              <mat-icon fontSet="material-icons-round">arrow_upward</mat-icon>
+              +18%
+            </span>
+            <span class="kpi-vs">vs. período anterior</span>
+          </div>
+        </div>
+
+        <!-- Mejor dimensión -->
+        <div class="kpi-card">
+          <div class="kpi-icon green">
+            <mat-icon fontSet="material-icons-round">thumb_up</mat-icon>
+          </div>
+          <div class="kpi-label">Mejor dimensión</div>
+          <div class="kpi-val kpi-val-sm">{{bestDim().label.split(' ')[0]}}</div>
+          <div class="kpi-footer">
+            <span class="kpi-badge up">
+              <mat-icon fontSet="material-icons-round">star</mat-icon>
+              {{dimScores()[bestDim().id]}}
+            </span>
+            <span class="kpi-vs">promedio</span>
+          </div>
+        </div>
+
+        <!-- A mejorar -->
+        <div class="kpi-card">
+          <div class="kpi-icon orange">
+            <mat-icon fontSet="material-icons-round">pending</mat-icon>
+          </div>
+          <div class="kpi-label">A mejorar</div>
+          <div class="kpi-val kpi-val-sm">{{worstDim().label.split(' ')[0]}}</div>
+          <div class="kpi-footer">
+            <span class="kpi-badge flat">
+              <mat-icon fontSet="material-icons-round">star</mat-icon>
+              {{dimScores()[worstDim().id]}}
+            </span>
+            <span class="kpi-vs">más baja</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── SCORE GLOBAL + NPS ── -->
+      <div class="charts-grid-2">
+
+        <!-- Score hero -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Calificación general</h3>
+              <p class="chart-sub">Promedio de todas las reseñas · {{periodLabel()}}</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="score-hero">
+              <!-- Número grande -->
+              <div class="score-big">
+                <div class="score-number">{{dimScores()['overall']}}</div>
+                <div class="score-stars">
+                  @for (s of starRange(dimScores()['overall']); track $index) {
+                    <mat-icon fontSet="material-icons-round"
+                      class="star" [class.on]="s.type!=='empty'"
+                      [style.animationDelay]="s.delay + 's'">
+                      {{starIcon(s.type)}}
+                    </mat-icon>
+                  }
+                </div>
+                <div class="score-total">de 5.0 · {{totalReviews()}} reseñas</div>
+              </div>
+              <!-- Distribución barras -->
+              <div class="score-dist">
+                @for (row of scoreDistPct(); track row.stars) {
+                  <div class="sd-row">
+                    <div class="sd-label">
+                      @for (s of starRange(row.stars); track $index) {
+                        <mat-icon fontSet="material-icons-round"
+                          class="star" [class.on]="s.type!=='empty'" style="font-size:12px">
+                          {{starIcon(s.type)}}
+                        </mat-icon>
+                      }
+                    </div>
+                    <div class="sd-track">
+                      <div class="sd-fill" [style.width.%]="row.pct"></div>
+                    </div>
+                    <span class="sd-count">{{row.count}}</span>
+                    <span class="sd-pct">{{row.pct}}%</span>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- NPS -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">NPS — Net Promoter Score</h3>
+              <p class="chart-sub">¿Recomendarías el restaurante?</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="nps-wrap">
+              <svg width="180" height="100" viewBox="0 0 180 100" [innerHTML]="npsGaugeSvg()"></svg>
+              <div class="nps-breakdown">
+                @for (row of npsBreakdown(); track row.label) {
+                  <div class="nps-row">
+                    <div class="nps-dot" [style.background]="row.fill"></div>
+                    <span class="nps-lbl">{{row.label}}</span>
+                    <div class="nps-bar-wrap">
+                      <div class="nps-bar-fill" [style.width.%]="row.pct" [style.background]="row.fill"></div>
+                    </div>
+                    <span class="nps-pct" [style.color]="row.fill">{{row.pct}}%</span>
+                  </div>
+                }
+                <div class="nps-formula">
+                  NPS = Promotores% − Detractores% =
+                  <strong [style.color]="npsData().score>=50?'var(--success)':npsData().score>=0?'var(--warning)':'var(--error)'">
+                    {{npsData().score}}
+                  </strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── 5 DIMENSIONES ── -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <h3 class="chart-title">Calificación por dimensión</h3>
+            <p class="chart-sub">Promedio de cada categoría evaluada · escala 1–5</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="dimensions-grid">
+            @for (dim of dims; track dim.id) {
+              <div class="dim-card" matRipple>
+                <div class="dim-ring">
+                  <svg width="64" height="64" viewBox="0 0 64 64">
+                    <circle cx="32" cy="32" r="28" fill="none" stroke="var(--surface-border)" stroke-width="5"/>
+                    <circle cx="32" cy="32" r="28" fill="none"
+                      [attr.stroke]="dim.color" stroke-width="5"
+                      [attr.stroke-dasharray]="ringDash(getDimScore(dim.id))"
+                      [attr.stroke-dashoffset]="ringOffset()"
+                      stroke-linecap="round"
+                      transform="rotate(-90 32 32)"/>
+                  </svg>
+                  <div class="dim-ring-center" [style.color]="dim.color">{{getDimScore(dim.id)}}</div>
+                </div>
+                <div class="dim-label">{{dim.label}}</div>
+                <div class="dim-delta" [class]="getDimDir(dim.id)">
+                  <mat-icon fontSet="material-icons-round">{{getDimIcon(dim.id)}}</mat-icon>
+                  {{getDimSign(dim.id)}}{{getDimDelta(dim.id)}}%
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TENDENCIA + MESEROS ── -->
+      <div class="charts-grid-2">
+
+        <!-- Tendencia -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Tendencia de satisfacción</h3>
+              <p class="chart-sub">Evolución · {{periodLabel()}}</p>
+            </div>
+          </div>
+          <div class="chart-legend">
+            <div class="legend-item">
+              <div class="legend-swatch"></div>
+              Nota general promedio
+            </div>
+          </div>
+          <div class="chart-body" style="position:relative">
+            <svg class="chart-svg" [attr.viewBox]="'0 0 ' + SVG_W + ' ' + SVG_H" style="height:150px;overflow:visible">
+              <defs>
+                <linearGradient id="trendg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%"   stop-color="var(--primary)" stop-opacity=".15"/>
+                  <stop offset="100%" stop-color="var(--primary)" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <!-- Grid lines -->
+              @for (gl of trendGridLines(); track gl.label) {
+                <line [attr.x1]="PAD_L" [attr.y1]="gl.y.toFixed(1)"
+                      [attr.x2]="SVG_W - PAD_R" [attr.y2]="gl.y.toFixed(1)"
+                      stroke="var(--surface-border)" stroke-width="1"/>
+                <text [attr.x]="PAD_L - 5" [attr.y]="(gl.y + 3).toFixed(1)"
+                      font-size="8" font-family="Plus Jakarta Sans" font-weight="600"
+                      fill="var(--on-surface-variant)" text-anchor="end">{{gl.label}}</text>
+              }
+              <!-- Area fill -->
+              <path [attr.d]="trendArea()" fill="url(#trendg)"/>
+              <!-- Line -->
+              <polyline [attr.points]="trendPolyline()" fill="none"
+                stroke="var(--primary)" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Dots + X labels -->
+              @for (pt of trendPts(); track pt.label) {
+                <circle [attr.cx]="pt.x.toFixed(1)" [attr.cy]="pt.y.toFixed(1)" r="4"
+                  fill="var(--primary)" stroke="white" stroke-width="1.5"
+                  style="cursor:pointer"
+                  (mouseenter)="showTooltip($event, pt.label, pt.v)"
+                  (mouseleave)="hideTooltip()"/>
+                <text [attr.x]="pt.x.toFixed(1)" [attr.y]="(SVG_H - 5)"
+                  font-size="9" font-family="Plus Jakarta Sans" font-weight="700"
+                  fill="var(--on-surface-variant)" text-anchor="middle">{{pt.label}}</text>
+              }
+            </svg>
+            <!-- Tooltip -->
+            @if (tooltip().visible) {
+              <div class="chart-tooltip visible"
+                [style.left.px]="tooltip().x"
+                [style.top.px]="tooltip().y">
+                <div class="tt-label">{{tooltip().label}}</div>
+                <div class="tt-val">{{tooltip().value}}</div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Comparativo meseros -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Comparativo por mesero</h3>
+              <p class="chart-sub">Nota promedio recibida de clientes</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="waiter-list">
+              @for (w of waiterRows(); track w.id) {
+                <div class="waiter-row">
+                  <div class="waiter-avatar" [style.background]="w.color + '18'" [style.color]="w.color">
+                    {{w.initials}}
+                  </div>
+                  <div class="waiter-info">
+                    <div class="waiter-name-row">
+                      <span class="waiter-name">{{w.name}}</span>
+                      <span class="waiter-score" [style.color]="w.color">{{w.score}} ★</span>
+                    </div>
+                    <div class="waiter-track">
+                      <div class="waiter-fill" [style.width.%]="w.pct" [style.background]="w.color"></div>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+            <div class="waiter-note">
+              <mat-icon fontSet="material-icons-round">info</mat-icon>
+              Nota promedio otorgada directamente por los comensales atendidos.
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── RESEÑAS ── -->
+      <div class="chart-card">
+        <div class="reviews-header">
+          <div>
+            <h3 class="chart-title">Reseñas recibidas</h3>
+            <p class="chart-sub">{{filteredReviews().length}} reseñas · {{periodLabel()}}</p>
+          </div>
+          <div class="reviews-filters">
+            <button class="filter-chip" [class.active]="reviewFilter()==='all'"
+              (click)="setReviewFilter('all')">Todas ({{reviewCounts().all}})</button>
+            @for (n of [5,4,3,2,1]; track n) {
+              <button class="filter-chip" [class.active]="reviewFilter()===n"
+                (click)="setReviewFilter(n)">
+                {{starRepeat(n)}} ({{getReviewCount(n)}})
+              </button>
+            }
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="reviews-list">
+            @for (r of pagedReviews(); track r.id; let idx = $index) {
+              <div class="review-card" (click)="openReviewModal(r)" matRipple>
+                <div class="review-header-row">
+                  <div class="review-avatar" [style.background]="r.avatarColor + '18'" [style.color]="r.avatarColor">
+                    {{r.initials}}
+                  </div>
+                  <div class="review-meta">
+                    <div class="review-name">{{r.name}}</div>
+                    <div class="review-info">{{r.mesa}} · atendido por {{getWaiter(r.waiterId).name}}</div>
+                  </div>
+                  <div class="review-score-wrap">
+                    <div class="stars-sm">
+                      @for (s of starRange(r.score); track $index) {
+                        <mat-icon fontSet="material-icons-round" class="star" [class.on]="s.type!=='empty'" style="font-size:14px">
+                          {{starIcon(s.type)}}
+                        </mat-icon>
+                      }
+                    </div>
+                    <span class="review-score-num" [style.color]="scoreColor(r.score)">{{r.score}}</span>
+                  </div>
+                </div>
+                <div class="review-dim-tags">
+                  @for (tag of dimTagsForReview(r); track tag.label) {
+                    <span class="review-dim-tag" [style.background]="tag.bg" [style.color]="tag.color">
+                      {{tag.label}} {{tag.value}}★
+                    </span>
+                  }
+                </div>
+                @if (r.comment) {
+                  <div class="review-comment">{{r.comment}}</div>
+                }
+                <div class="review-footer-row">
+                  <span class="review-time">{{r.time}}</span>
+                  <span class="review-waiter">
+                    <mat-icon fontSet="material-icons-round">person</mat-icon>
+                    {{getWaiter(r.waiterId).name}}
+                  </span>
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Paginación -->
+          <div class="reviews-pagination">
+            <span class="reviews-info">{{reviewInfo()}}</span>
+            <div class="page-btns">
+              <button class="page-btn" [disabled]="reviewPage()===0" (click)="goPage(reviewPage()-1)">
+                <mat-icon fontSet="material-icons-round">chevron_left</mat-icon>
+              </button>
+              @for (p of pageNumbers(); track p) {
+                <button class="page-btn" [class.active]="reviewPage()===p" (click)="goPage(p)">
+                  {{p+1}}
+                </button>
+              }
+              <button class="page-btn" [disabled]="reviewPage()>=reviewTotalPages()-1" (click)="goPage(reviewPage()+1)">
+                <mat-icon fontSet="material-icons-round">chevron_right</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-content -->
+  </div><!-- /main-wrap -->
+</div><!-- /app-layout -->
+
+<!-- ══════════════════════════════════════════════════════════
+     MODAL DETALLE RESEÑA
+══════════════════════════════════════════════════════════ -->
+@if (showReviewModal() && modalReview()) {
+  <div class="modal-overlay" (click)="closeReviewModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div class="modal-icon-wrap">
+          <div class="modal-icon">
+            <mat-icon fontSet="material-icons-round">rate_review</mat-icon>
+          </div>
+          <div>
+            <h3 class="modal-title">Reseña de {{modalReview()!.name}}</h3>
+            <p class="modal-sub">{{modalReview()!.mesa}} · {{modalReview()!.time}}</p>
+          </div>
+        </div>
+        <button mat-icon-button class="modal-close" (click)="closeReviewModal()">
+          <mat-icon fontSet="material-icons-round">close</mat-icon>
+        </button>
+      </div>
+
+      <div class="modal-body">
+
+        <!-- Score hero -->
+        <div class="mr-score">
+          <div class="mr-num" [style.color]="scoreColor(modalReview()!.score)">
+            {{modalReview()!.score}}
+          </div>
+          <div class="mr-stars">
+            @for (s of starRange(modalReview()!.score); track $index) {
+              <mat-icon fontSet="material-icons-round" class="star" [class.on]="s.type!=='empty'" style="font-size:20px">
+                {{starIcon(s.type)}}
+              </mat-icon>
+            }
+          </div>
+          <div>
+            <div class="modal-reviewer-name">{{modalReview()!.name}}</div>
+            <div class="modal-reviewer-info">{{modalReview()!.mesa}} · atendido por {{getWaiter(modalReview()!.waiterId).name}}</div>
+            <div class="modal-reviewer-info">{{modalReview()!.time}}</div>
+          </div>
+        </div>
+
+        <!-- Dims grid -->
+        <div class="modal-dim-grid">
+          @for (d of modalDims(); track d.label) {
+            <div class="mds-box">
+              <div class="mds-label">{{d.label}}</div>
+              <div class="mds-row">
+                @for (s of d.stars; track $index) {
+                  <mat-icon fontSet="material-icons-round" class="star" [class.on]="s.type!=='empty'" style="font-size:15px">
+                    {{starIcon(s.type)}}
+                  </mat-icon>
+                }
+                <span class="mds-val" [style.color]="d.color">{{d.value}}</span>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Comentario -->
+        @if (modalReview()!.comment) {
+          <div class="modal-comment">"{{modalReview()!.comment}}"</div>
+        } @else {
+          <div class="modal-no-comment">Sin comentario escrito</div>
+        }
+
+        <!-- Meta -->
+        <div class="modal-meta-row">
+          <mat-icon fontSet="material-icons-round" style="color:var(--primary);font-size:16px;width:16px;height:16px">person</mat-icon>
+          <span>Mesero: <strong>{{getWaiter(modalReview()!.waiterId).name}}</strong></span>
+          <span style="margin-left:auto">{{modalReview()!.mesa}}</span>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button mat-raised-button color="primary" (click)="closeReviewModal()">Cerrar</button>
+      </div>
+
+    </div>
+  </div>
+}
+
+<!-- ══════════════════════════════════════════════════════════
+     MODAL EXPORTAR
+══════════════════════════════════════════════════════════ -->
+@if (showExportModal()) {
+  <div class="modal-overlay" (click)="closeExportModal()">
+    <div class="modal-card modal-card-sm" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div class="modal-icon-wrap">
+          <div class="modal-icon">
+            <mat-icon fontSet="material-icons-round">download</mat-icon>
+          </div>
+          <div>
+            <h3 class="modal-title">Exportar reporte</h3>
+            <p class="modal-sub">Satisfacción del cliente</p>
+          </div>
+        </div>
+        <button mat-icon-button class="modal-close" (click)="closeExportModal()">
+          <mat-icon fontSet="material-icons-round">close</mat-icon>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="export-grid">
+          <div class="export-opt" [class.selected]="exportFmt()==='Excel'" (click)="exportFmt.set('Excel')">
+            <mat-icon fontSet="material-icons-round" class="export-icon export-icon-excel">table_view</mat-icon>
+            <span class="export-label">Excel</span>
+          </div>
+          <div class="export-opt" [class.selected]="exportFmt()==='PDF'" (click)="exportFmt.set('PDF')">
+            <mat-icon fontSet="material-icons-round" class="export-icon export-icon-pdf">picture_as_pdf</mat-icon>
+            <span class="export-label">PDF</span>
+          </div>
+          <div class="export-opt" [class.selected]="exportFmt()==='CSV'" (click)="exportFmt.set('CSV')">
+            <mat-icon fontSet="material-icons-round" class="export-icon export-icon-csv">code</mat-icon>
+            <span class="export-label">CSV</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-divider"></div>
+
+      <div class="modal-footer">
+        <button mat-stroked-button (click)="closeExportModal()">Cancelar</button>
+        <button mat-raised-button color="primary" (click)="closeExportModal()">
+          <mat-icon fontSet="material-icons-round">download</mat-icon>
+          Descargar
+        </button>
+      </div>
+
+    </div>
+  </div>
+}

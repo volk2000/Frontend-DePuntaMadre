@@ -1,0 +1,396 @@
+<!-- PROYECCIONES · Cevichería Punta Madre -->
+<div class="app-layout" [class.sidebar-collapsed]="sidebarCollapsed()">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><mat-icon fontSet="material-icons-round">restaurant</mat-icon></div>
+      <div class="logo-text">
+        <span class="logo-name">Cevichería</span>
+        <span class="logo-sub">Punta Madre</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      @for (item of navPrincipal; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+          @if (item.badge) { <span class="nav-badge">{{item.badge}}</span> }
+        </a>
+      }
+      <div class="nav-section-label">Gestión</div>
+      @for (item of navGestion; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+      <div class="nav-section-label">Análisis</div>
+      <div class="nav-item" [class.active]="statsMenuOpen()" (click)="toggleStats()" matRipple>
+        <mat-icon fontSet="material-icons-round">bar_chart</mat-icon>
+        <span class="nav-label">Estadísticas</span>
+        <mat-icon fontSet="material-icons-round" class="nav-chevron" [class.open]="statsMenuOpen()">expand_more</mat-icon>
+      </div>
+      @if (statsMenuOpen()) {
+        <div class="nav-submenu">
+          @for (sub of navEstadisticas; track sub.id) {
+            <a class="nav-subitem" [class.active]="activeRoute()===sub.id"
+               (click)="navigate(sub.ruta);activeRoute.set(sub.id)" matRipple>
+              <mat-icon fontSet="material-icons-round">{{sub.icon}}</mat-icon>
+              {{sub.label}}
+            </a>
+          }
+        </div>
+      }
+      @for (item of navAnalisis; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+      <div class="nav-section-label">Vistas</div>
+      @for (item of navVistas; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar">WG</div>
+      <div class="user-info">
+        <span class="user-name">William García</span>
+        <span class="user-role">Administrador</span>
+      </div>
+      <button mat-icon-button (click)="logout()" matTooltip="Cerrar sesión">
+        <mat-icon fontSet="material-icons-round">logout</mat-icon>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <div class="main-wrap">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button mat-icon-button (click)="toggleSidebar()" class="menu-btn">
+          <mat-icon fontSet="material-icons-round">menu</mat-icon>
+        </button>
+        <div>
+          <h1 class="page-title">Proyecciones</h1>
+          <p class="page-sub">Estimaciones basadas en historial de ventas y demanda</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="period-tabs">
+          <button class="period-tab" [class.active]="period()==='week'"    (click)="period.set('week')">7 días</button>
+          <button class="period-tab" [class.active]="period()==='month'"   (click)="period.set('month')">30 días</button>
+          <button class="period-tab" [class.active]="period()==='quarter'" (click)="period.set('quarter')">Trimestre</button>
+        </div>
+        <button mat-stroked-button class="btn-export" (click)="showExportModal.set(true)">
+          <mat-icon fontSet="material-icons-round">download</mat-icon>Exportar
+        </button>
+      </div>
+    </header>
+
+    <div class="page-content">
+
+      <!-- ══ KPI ROW ══ -->
+      <div class="kpi-row">
+
+        <!-- KPI cards: Ingreso, Meta, Cumplimiento -->
+        @for (kpi of kpis(); track kpi.eyebrow) {
+          <div class="kpi-card">
+            <div class="kpi-eyebrow">{{kpi.eyebrow}}</div>
+            <div class="kpi-val">{{kpi.val}}</div>
+            <div class="kpi-delta" [class]="kpi.dir">
+              <mat-icon fontSet="material-icons-round">{{kpiIcon(kpi.dir)}}</mat-icon>
+              {{kpi.delta}}
+            </div>
+            <div class="kpi-sub">{{kpi.sub}}</div>
+          </div>
+        }
+
+        <!-- Card progreso meta -->
+        <div class="kpi-card kpi-card-meta">
+          <div class="kpi-eyebrow">Progreso hacia meta</div>
+          <div class="meta-pct-wrap">
+            <span class="meta-pct-num">{{metaPct()}}%</span>
+            <span class="meta-pct-label">completado</span>
+          </div>
+          <div class="meta-bar-track">
+            <div class="meta-bar-fill" [style.width.%]="metaPct()"></div>
+          </div>
+          <div class="meta-bar-labels">
+            <span class="meta-bar-label-left">S/ {{cfg().realAcum | number}}</span>
+            <span class="meta-bar-label-right">S/ {{cfg().meta | number}}</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ══ GRID 2 COLS ══ -->
+      <div class="grid-2">
+
+        <!-- ── COLUMNA IZQUIERDA ── -->
+        <div class="left-col">
+
+          <!-- Gráfico principal -->
+          <div class="chart-card">
+            <div class="card-header">
+              <div>
+                <div class="chart-title">Ventas proyectadas vs reales</div>
+                <div class="chart-sub">{{cfg().label}} · {{cfg().nextLabel}}</div>
+              </div>
+              <div class="chart-legend">
+                <div class="legend-item">
+                  <div class="legend-line" style="background:#651FFF"></div>
+                  <span>Ventas reales</span>
+                </div>
+                <div class="legend-item">
+                  <div class="legend-dash"></div>
+                  <span>Proyección</span>
+                </div>
+                <div class="legend-item">
+                  <div class="legend-band"></div>
+                  <span>Rango estimado</span>
+                </div>
+                <div class="card-badge">
+                  <mat-icon fontSet="material-icons-round">auto_graph</mat-icon>
+                  Modelo: 94% precisión
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-svg-wrap" [innerHTML]="chartSvg()"></div>
+              <div class="x-axis-labels">
+                @for (lbl of xLabels(); track lbl.label) {
+                  <span class="x-label" [class.future]="lbl.future">{{lbl.label}}</span>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Proyección por plato -->
+          <div class="chart-card">
+            <div class="card-header">
+              <div>
+                <div class="chart-title">Proyección por plato</div>
+                <div class="chart-sub">Unidades estimadas · {{cfg().nextLabel}}</div>
+              </div>
+              <div class="card-badge">
+                <mat-icon fontSet="material-icons-round">restaurant_menu</mat-icon>Top 8
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="platos-list">
+                @for (plato of PLATOS; track plato.name; let i = $index) {
+                  <div class="plato-item">
+                    <div class="plato-meta">
+                      <div class="plato-rank" [class]="rankClass(i)">{{i + 1}}</div>
+                      <span class="plato-emoji">{{plato.emoji}}</span>
+                      <span class="plato-name">{{plato.name}}</span>
+                      <span class="plato-units" [style.color]="plato.color">{{plato.units}} uds.</span>
+                      <span class="plato-delta" [class]="deltaDir(plato.delta)">
+                        <mat-icon fontSet="material-icons-round">{{deltaIcon(plato.delta)}}</mat-icon>
+                        {{plato.delta > 0 ? '+' : ''}}{{plato.delta}}%
+                      </span>
+                    </div>
+                    <div class="plato-bar-track">
+                      <div class="plato-bar-fill" [style.width.%]="platoBarPct(plato.units)" [style.background]="plato.color"></div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /left-col -->
+
+        <!-- ── COLUMNA DERECHA ── -->
+        <div class="right-col">
+
+          <!-- Indicadores clave -->
+          <div class="chart-card">
+            <div class="card-header">
+              <div class="chart-title">Indicadores clave</div>
+            </div>
+            <div class="card-body spark-grid">
+
+              <div class="spark-item">
+                <div class="spark-header">
+                  <div class="spark-icon purple">
+                    <mat-icon fontSet="material-icons-round">receipt</mat-icon>
+                  </div>
+                  <div>
+                    <div class="spark-title">Ticket promedio</div>
+                    <div class="spark-sub">Próx. semana</div>
+                  </div>
+                </div>
+                <div class="spark-metric">
+                  <span class="spark-val">S/ 48</span>
+                  <span class="spark-unit">/ pedido</span>
+                </div>
+                <div [innerHTML]="sparklines().ticket"></div>
+                <div class="spark-footer">
+                  <span class="delta-up">↑ +8%</span> vs. semana anterior
+                </div>
+              </div>
+
+              <div class="spark-divider"></div>
+
+              <div class="spark-item">
+                <div class="spark-header">
+                  <div class="spark-icon green">
+                    <mat-icon fontSet="material-icons-round">shopping_bag</mat-icon>
+                  </div>
+                  <div>
+                    <div class="spark-title">Pedidos esperados</div>
+                    <div class="spark-sub">Próx. semana</div>
+                  </div>
+                </div>
+                <div class="spark-metric">
+                  <span class="spark-val">312</span>
+                  <span class="spark-unit">pedidos</span>
+                </div>
+                <div [innerHTML]="sparklines().orders"></div>
+                <div class="spark-footer">
+                  <span class="delta-up">↑ +5%</span> vs. semana anterior
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Alertas y recomendaciones -->
+          <div class="chart-card alerts-card">
+            <div class="card-header">
+              <div>
+                <div class="chart-title">Alertas y recomendaciones</div>
+                <div class="chart-sub">Basadas en proyecciones actuales</div>
+              </div>
+            </div>
+            <div class="card-body alerts-list">
+              @for (alert of ALERTS; track alert.title) {
+                <div class="alert-item" [class]="alert.type">
+                  <div class="alert-icon-wrap" [class]="alert.type">
+                    <mat-icon fontSet="material-icons-round">{{alert.icon}}</mat-icon>
+                  </div>
+                  <div class="alert-content">
+                    <div class="alert-title">{{alert.title}}</div>
+                    <div class="alert-body">{{alert.body}}</div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+
+        </div><!-- /right-col -->
+
+      </div><!-- /grid-2 -->
+
+            <!-- ══ PROYECCIÓN POR DÍA ══ -->
+      <div class="chart-card">
+        <div class="card-header">
+          <div>
+            <div class="chart-title">Proyección detallada</div>
+            <div class="chart-sub">{{cfg().nextLabel | titlecase}} — estimación de ventas</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="week-table">
+            <thead>
+              <tr>
+                <th>Período</th>
+                <th>Pedidos est.</th>
+                <th>Ventas est.</th>
+                <th>vs. período anterior</th>
+                <th>Progreso</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of weekRows(); track row.day) {
+                <tr [class.today-row]="row.today">
+                  <td>
+                    <span class="day-name" [class.today]="row.today">
+                      {{row.day}}{{row.today ? ' (hoy)' : ''}}
+                    </span>
+                  </td>
+                  <td class="td-orders">{{row.orders}}</td>
+                  <td class="td-sales">S/ {{row.sales | number}}</td>
+                  <td>
+                    <span class="vs-badge" [class]="vsDir(row.vs)">
+                      <mat-icon fontSet="material-icons-round">{{vsIcon(row.vs)}}</mat-icon>
+                      {{vsSign(row.vs)}}{{row.vs}}%
+                    </span>
+                  </td>
+                  <td>
+                    <div class="mini-bar-wrap">
+                      <div class="mini-bar-track">
+                        <div class="mini-bar-fill" [style.width.%]="miniBarPct(row.sales)"></div>
+                      </div>
+                      <span class="mini-bar-pct">{{miniBarPct(row.sales)}}%</span>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /page-content -->
+  </div><!-- /main-wrap -->
+</div><!-- /app-layout -->
+
+<!-- ══ MODAL EXPORTAR ══ -->
+@if (showExportModal()) {
+  <div class="modal-overlay" (click)="showExportModal.set(false)">
+    <div class="modal-card modal-card-sm" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-icon-wrap">
+          <div class="modal-icon">
+            <mat-icon fontSet="material-icons-round">download</mat-icon>
+          </div>
+          <div>
+            <h3 class="modal-title">Exportar proyecciones</h3>
+            <p class="modal-sub">Descarga el reporte en el formato deseado</p>
+          </div>
+        </div>
+        <button mat-icon-button class="modal-close" (click)="showExportModal.set(false)">
+          <mat-icon fontSet="material-icons-round">close</mat-icon>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="export-grid">
+          <div class="export-opt" [class.selected]="exportFmt()==='Excel'" (click)="exportFmt.set('Excel')">
+            <mat-icon fontSet="material-icons-round" class="export-icon export-icon-excel">table_view</mat-icon>
+            <span class="export-label">Excel</span>
+          </div>
+          <div class="export-opt" [class.selected]="exportFmt()==='PDF'" (click)="exportFmt.set('PDF')">
+            <mat-icon fontSet="material-icons-round" class="export-icon export-icon-pdf">picture_as_pdf</mat-icon>
+            <span class="export-label">PDF</span>
+          </div>
+          <div class="export-opt" [class.selected]="exportFmt()==='CSV'" (click)="exportFmt.set('CSV')">
+            <mat-icon fontSet="material-icons-round" class="export-icon export-icon-csv">code</mat-icon>
+            <span class="export-label">CSV</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-divider"></div>
+      <div class="modal-footer">
+        <button mat-stroked-button (click)="showExportModal.set(false)">Cancelar</button>
+        <button mat-raised-button color="primary" (click)="showExportModal.set(false)">
+          <mat-icon fontSet="material-icons-round">download</mat-icon>
+          Descargar
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,457 @@
+/* login.component.css — CSS puro sin SCSS */
+
+.login-root {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ── Panel izquierdo ── */
+.login-panel-left {
+  flex: 1;
+  position: relative;
+  background: linear-gradient(145deg, #4527A0 0%, #7C4DFF 50%, #9C27B0 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  .login-panel-left { display: none; }
+}
+
+.panel-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.1);
+}
+
+.panel-content {
+  position: relative;
+  z-index: 1;
+  color: white;
+  text-align: center;
+  padding: 48px;
+  max-width: 420px;
+}
+
+.panel-logo {
+  width: 72px;
+  height: 72px;
+  background: rgba(255,255,255,.15);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 24px;
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,.2);
+}
+
+.panel-logo mat-icon {
+  font-size: 36px;
+  width: 36px;
+  height: 36px;
+  color: white;
+}
+
+.panel-title {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 12px;
+  letter-spacing: -.5px;
+}
+
+.panel-subtitle {
+  font-size: 15px;
+  opacity: .8;
+  line-height: 1.6;
+  margin-bottom: 40px;
+}
+
+.panel-features {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: left;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 12px;
+  padding: 12px 16px;
+  backdrop-filter: blur(4px);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.feature-item mat-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  opacity: .9;
+}
+
+/* ── Panel derecho ── */
+.login-panel-right {
+  width: 480px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+}
+
+@media (max-width: 768px) {
+  .login-panel-right { width: 100%; }
+}
+
+.login-form-wrap {
+  width: 100%;
+  max-width: 380px;
+}
+
+/* Logo mobile */
+.login-logo-mobile {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+@media (max-width: 768px) {
+  .login-logo-mobile { display: flex; }
+}
+
+.logo-circle {
+  width: 44px;
+  height: 44px;
+  background: var(--primary);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 12px rgba(124,77,255,.35);
+}
+
+.logo-circle mat-icon {
+  color: white;
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+}
+
+.logo-text {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Títulos */
+.login-title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -.3px;
+  color: var(--on-surface);
+  margin-bottom: 6px;
+}
+
+.login-subtitle {
+  font-size: 14px;
+  color: var(--on-surface-variant);
+  margin-bottom: 28px;
+}
+
+/* ── Selector de rol ── */
+.role-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.role-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-lg);
+  border: 1.5px solid var(--surface-border);
+  background: var(--surface-dim);
+  color: var(--on-surface-variant);
+  cursor: pointer;
+  transition: all var(--dur) var(--ease);
+  text-align: left;
+  font-family: var(--font-display);
+  position: relative;
+  overflow: hidden;
+}
+
+.role-btn mat-icon:first-child {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.role-btn:hover {
+  border-color: var(--primary-light);
+  background: var(--primary-container);
+}
+
+.role-btn.active {
+  border-color: var(--primary);
+  background: var(--primary-container);
+  color: var(--primary-dark);
+}
+
+.role-btn-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.role-btn-label {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.role-btn-desc {
+  font-size: 10px;
+  opacity: .7;
+  margin-top: 2px;
+}
+
+.role-check {
+  font-size: 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+/* ── Formulario ── */
+.full-width {
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ── Link recuperación ── */
+.recovery-link-wrap {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+  margin-top: -4px;
+}
+
+.recovery-link {
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 0;
+  transition: color var(--dur) var(--ease);
+}
+
+.recovery-link:hover {
+  color: var(--primary-dark);
+  text-decoration: underline;
+}
+
+/* ── Botón submit ── */
+.submit-btn {
+  width: 100%;
+  height: 48px !important;
+  margin-top: 4px;
+  font-family: var(--font-display) !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: .3px;
+  border-radius: var(--r-xl) !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.submit-btn mat-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+/* ── Footer ── */
+.login-footer {
+  margin-top: 28px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--on-surface-variant);
+  opacity: .6;
+}
+
+/* ── Modal recuperación ── */
+.recovery-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(28,27,31,.4);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+  animation: overlay-in .2s ease both;
+}
+
+@keyframes overlay-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.recovery-modal {
+  width: 100%;
+  max-width: 420px;
+  padding: 28px !important;
+  animation: modal-in .25s cubic-bezier(.2,0,0,1) both;
+}
+
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(16px) scale(.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.recovery-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.recovery-icon {
+  width: 44px;
+  height: 44px;
+  background: var(--primary-container);
+  border-radius: var(--r-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.recovery-icon mat-icon {
+  color: var(--primary);
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+}
+
+.recovery-title {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 2px;
+}
+
+.recovery-sub {
+  font-size: 12px;
+  color: var(--on-surface-variant);
+}
+
+.recovery-close {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* Stepper */
+.recovery-steps {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.step-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--surface-border);
+  color: var(--on-surface-variant);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: all .2s ease;
+}
+
+.step-dot mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.step-dot.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+
+.step-dot.done {
+  background: var(--success);
+  border-color: var(--success);
+  color: white;
+}
+
+.step-line {
+  flex: 1;
+  height: 2px;
+  background: var(--surface-border);
+  transition: background .2s ease;
+}
+
+.step-line.done {
+  background: var(--success);
+}
+
+.recovery-desc {
+  font-size: 13px;
+  color: var(--on-surface-variant);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.recovery-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.recovery-actions button {
+  border-radius: var(--r-xl) !important;
+  font-family: var(--font-display) !important;
+  font-weight: 600 !important;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}

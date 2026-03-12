@@ -1,0 +1,585 @@
+<!-- PEDIDOS · Cevichería Punta Madre -->
+<div class="app-layout" [class.sidebar-collapsed]="sidebarCollapsed()">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><mat-icon fontSet="material-icons-round">restaurant</mat-icon></div>
+      <div class="logo-text">
+        <span class="logo-name">Cevichería</span>
+        <span class="logo-sub">Punta Madre</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      @for (item of navPrincipal; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+          @if (item.badge) { <span class="nav-badge">{{item.badge}}</span> }
+        </a>
+      }
+      <div class="nav-section-label">Gestión</div>
+      @for (item of navGestion; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+      <div class="nav-section-label">Análisis</div>
+      <div class="nav-item" [class.active]="statsMenuOpen()" (click)="toggleStats()" matRipple>
+        <mat-icon fontSet="material-icons-round">bar_chart</mat-icon>
+        <span class="nav-label">Estadísticas</span>
+        <mat-icon fontSet="material-icons-round" class="nav-chevron" [class.open]="statsMenuOpen()">expand_more</mat-icon>
+      </div>
+      @if (statsMenuOpen()) {
+        <div class="nav-submenu">
+          @for (sub of navEstadisticas; track sub.id) {
+            <a class="nav-subitem"
+               [class.active]="activeRoute() === sub.id"
+               (click)="navigate(sub.ruta); activeRoute.set(sub.id)"
+               matRipple>
+              <mat-icon fontSet="material-icons-round">{{ sub.icon }}</mat-icon>  <!-- ← esto faltaba -->
+              {{ sub.label }}
+            </a>
+          }
+        </div>
+      }
+      @for (item of navAnalisis; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+      <div class="nav-section-label">Vistas</div>
+      @for (item of navVistas; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar">WG</div>
+      <div class="user-info">
+        <span class="user-name">William García</span>
+        <span class="user-role">Administrador</span>
+      </div>
+      <button mat-icon-button (click)="logout()" matTooltip="Cerrar sesión">
+        <mat-icon fontSet="material-icons-round">logout</mat-icon>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <div class="main-wrap">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button mat-icon-button (click)="toggleSidebar()" class="menu-btn">
+          <mat-icon fontSet="material-icons-round">menu</mat-icon>
+        </button>
+        <div>
+          <h1 class="page-title">Pedidos</h1>
+          <p class="page-sub">Gestión en tiempo real</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="realtime-badge">
+          <span class="realtime-dot"></span>
+          En vivo
+        </div>
+        <button mat-stroked-button class="btn-vista" (click)="toggleVista()">
+          <mat-icon fontSet="material-icons-round">{{vista()==='kanban' ? 'view_list' : 'view_kanban'}}</mat-icon>
+          {{vista()==='kanban' ? 'Lista' : 'Kanban'}}
+        </button>
+        <button mat-raised-button color="primary" class="btn-nuevo" (click)="abrirNuevo()">
+          <mat-icon fontSet="material-icons-round">add</mat-icon>
+          Nuevo pedido
+        </button>
+      </div>
+    </header>
+
+    <div class="page-content">
+
+      <!-- Stats pills -->
+      <div class="stats-bar">
+        <div class="stat-pill" [class.active-pill]="filtroEstado()==='all'" (click)="filtroEstado.set('all')" matRipple>
+          <div class="pill-icon all"><mat-icon fontSet="material-icons-round">receipt_long</mat-icon></div>
+          <div><div class="pill-num">{{countTotal()}}</div><div class="pill-lbl">Total hoy</div></div>
+        </div>
+        <div class="stat-pill" [class.active-pill]="filtroEstado()==='nuevo'" (click)="filtroEstado.set('nuevo')" matRipple>
+          <div class="pill-icon nuevo"><mat-icon fontSet="material-icons-round">fiber_new</mat-icon></div>
+          <div><div class="pill-num">{{countNuevos()}}</div><div class="pill-lbl">Nuevos</div></div>
+        </div>
+        <div class="stat-pill" [class.active-pill]="filtroEstado()==='cocina'" (click)="filtroEstado.set('cocina')" matRipple>
+          <div class="pill-icon cocina"><mat-icon fontSet="material-icons-round">soup_kitchen</mat-icon></div>
+          <div><div class="pill-num">{{countCocina()}}</div><div class="pill-lbl">En cocina</div></div>
+        </div>
+        <div class="stat-pill" [class.active-pill]="filtroEstado()==='listo'" (click)="filtroEstado.set('listo')" matRipple>
+          <div class="pill-icon listo"><mat-icon fontSet="material-icons-round">done_all</mat-icon></div>
+          <div><div class="pill-num">{{countListos()}}</div><div class="pill-lbl">Listos</div></div>
+        </div>
+        <div class="stat-pill" [class.active-pill]="filtroEstado()==='entregado'" (click)="filtroEstado.set('entregado')" matRipple>
+          <div class="pill-icon entregado"><mat-icon fontSet="material-icons-round">check_circle</mat-icon></div>
+          <div><div class="pill-num">{{countEntregados()}}</div><div class="pill-lbl">Entregados</div></div>
+        </div>
+        <div class="stat-pill ventas-pill">
+          <div class="pill-icon ventas"><mat-icon fontSet="material-icons-round">payments</mat-icon></div>
+          <div><div class="pill-num">S/ {{totalVentas()}}</div><div class="pill-lbl">Facturado</div></div>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="orders-toolbar">
+        <div class="search-wrap">
+          <mat-icon fontSet="material-icons-round">search</mat-icon>
+          <input type="text" class="search-input" placeholder="Buscar mesa, mesero o plato…"
+            [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)">
+        </div>
+        <div class="filter-chips">
+          <button class="chip" [class.active]="filtroTipo()==='all'"      (click)="filtroTipo.set('all')">
+            <mat-icon fontSet="material-icons-round">apps</mat-icon>Todos
+          </button>
+          <button class="chip" [class.active]="filtroTipo()==='mesa'"     (click)="filtroTipo.set('mesa')">
+            <mat-icon fontSet="material-icons-round">table_restaurant</mat-icon>Mesa
+          </button>
+          <button class="chip" [class.active]="filtroTipo()==='delivery'" (click)="filtroTipo.set('delivery')">
+            <mat-icon fontSet="material-icons-round">delivery_dining</mat-icon>Delivery
+          </button>
+        </div>
+      </div>
+
+      <!-- ══ KANBAN ══ -->
+      @if (vista()==='kanban') {
+        <div class="kanban-grid">
+
+          <!-- Nuevos -->
+          <div class="kanban-col col-nuevo">
+            <div class="kanban-header">
+              <div class="kanban-dot nuevo"></div>
+              <span class="kanban-title">Nuevos</span>
+              <span class="kanban-count">{{nuevos().length}}</span>
+            </div>
+            <div class="kanban-body">
+              @for (p of nuevos(); track p.id) {
+                <div class="order-card" [class.urgent]="p.timerSeg<=120" (click)="abrirDetalle(p)" matRipple>
+                  <div class="oc-header">
+                    <div class="oc-mesa">
+                      <mat-icon fontSet="material-icons-round">{{p.tipo==='delivery'?'delivery_dining':'table_restaurant'}}</mat-icon>
+                      <span class="oc-mesa-num">{{p.mesa}}</span>
+                      <span class="oc-tipo">· {{p.tipo==='delivery'?'Delivery':'Dine-in'}}</span>
+                    </div>
+                    <div class="oc-timer" [class]="timerClass(p.timerSeg, p.estado)">
+                      <mat-icon fontSet="material-icons-round">schedule</mat-icon>
+                      {{timerDisplay(p.timerSeg)}}
+                    </div>
+                  </div>
+                  <div class="oc-items">
+                    @for (it of p.items; track it.nombre) {
+                      <div class="oc-item">
+                        <span class="oc-qty">×{{it.qty}}</span>
+                        <span class="oc-item-name">{{it.nombre}}</span>
+                      </div>
+                    }
+                  </div>
+                  @if (p.nota) {
+                    <div class="oc-note">
+                      <mat-icon fontSet="material-icons-round">info</mat-icon>
+                      {{p.nota}}
+                    </div>
+                  }
+                  <div class="oc-footer">
+                    <span class="oc-waiter"><mat-icon fontSet="material-icons-round">person</mat-icon>{{p.mesero}}</span>
+                    <span class="oc-total">S/ {{p.total}}</span>
+                    <button class="oc-btn oc-btn-nuevo" (click)="$event.stopPropagation(); avanzarEstado(p.id,'cocina')">
+                      <mat-icon fontSet="material-icons-round">soup_kitchen</mat-icon>Cocinar
+                    </button>
+                  </div>
+                </div>
+              }
+              @empty { <div class="kanban-empty">Sin pedidos nuevos</div> }
+            </div>
+          </div>
+
+          <!-- En cocina -->
+          <div class="kanban-col col-cocina">
+            <div class="kanban-header">
+              <div class="kanban-dot cocina"></div>
+              <span class="kanban-title">En cocina</span>
+              <span class="kanban-count">{{enCocina().length}}</span>
+            </div>
+            <div class="kanban-body">
+              @for (p of enCocina(); track p.id) {
+                <div class="order-card" (click)="abrirDetalle(p)" matRipple>
+                  <div class="oc-header">
+                    <div class="oc-mesa">
+                      <mat-icon fontSet="material-icons-round">{{p.tipo==='delivery'?'delivery_dining':'table_restaurant'}}</mat-icon>
+                      <span class="oc-mesa-num">{{p.mesa}}</span>
+                      <span class="oc-tipo">· {{p.tipo==='delivery'?'Delivery':'Dine-in'}}</span>
+                    </div>
+                    <div class="oc-timer" [class]="timerClass(p.timerSeg, p.estado)">
+                      <mat-icon fontSet="material-icons-round">schedule</mat-icon>
+                      {{timerDisplay(p.timerSeg)}}
+                    </div>
+                  </div>
+                  <div class="oc-items">
+                    @for (it of p.items; track it.nombre) {
+                      <div class="oc-item">
+                        <span class="oc-qty">×{{it.qty}}</span>
+                        <span class="oc-item-name">{{it.nombre}}</span>
+                      </div>
+                    }
+                  </div>
+                  <div class="oc-footer">
+                    <span class="oc-waiter"><mat-icon fontSet="material-icons-round">person</mat-icon>{{p.mesero}}</span>
+                    <span class="oc-total">S/ {{p.total}}</span>
+                    <button class="oc-btn oc-btn-cocina" (click)="$event.stopPropagation(); avanzarEstado(p.id,'listo')">
+                      <mat-icon fontSet="material-icons-round">done_all</mat-icon>Listo
+                    </button>
+                  </div>
+                </div>
+              }
+              @empty { <div class="kanban-empty">Sin pedidos en cocina</div> }
+            </div>
+          </div>
+
+          <!-- Listos -->
+          <div class="kanban-col col-listo">
+            <div class="kanban-header">
+              <div class="kanban-dot listo"></div>
+              <span class="kanban-title">Listos</span>
+              <span class="kanban-count">{{listos().length}}</span>
+            </div>
+            <div class="kanban-body">
+              @for (p of listos(); track p.id) {
+                <div class="order-card" (click)="abrirDetalle(p)" matRipple>
+                  <div class="oc-header">
+                    <div class="oc-mesa">
+                      <mat-icon fontSet="material-icons-round">{{p.tipo==='delivery'?'delivery_dining':'table_restaurant'}}</mat-icon>
+                      <span class="oc-mesa-num">{{p.mesa}}</span>
+                      <span class="oc-tipo">· {{p.tipo==='delivery'?'Delivery':'Dine-in'}}</span>
+                    </div>
+                    <span class="listo-badge">
+                      <mat-icon fontSet="material-icons-round">notifications_active</mat-icon>
+                      ¡Listo!
+                    </span>
+                  </div>
+                  <div class="oc-items">
+                    @for (it of p.items; track it.nombre) {
+                      <div class="oc-item">
+                        <span class="oc-qty">×{{it.qty}}</span>
+                        <span class="oc-item-name">{{it.nombre}}</span>
+                      </div>
+                    }
+                  </div>
+                  <div class="oc-footer">
+                    <span class="oc-waiter"><mat-icon fontSet="material-icons-round">person</mat-icon>{{p.mesero}}</span>
+                    <span class="oc-total">S/ {{p.total}}</span>
+                    <button class="oc-btn oc-btn-listo" (click)="$event.stopPropagation(); avanzarEstado(p.id,'entregado')">
+                      <mat-icon fontSet="material-icons-round">check_circle</mat-icon>Entregar
+                    </button>
+                  </div>
+                </div>
+              }
+              @empty { <div class="kanban-empty">Sin pedidos listos</div> }
+            </div>
+          </div>
+
+          <!-- Entregados -->
+          <div class="kanban-col col-entregado">
+            <div class="kanban-header">
+              <div class="kanban-dot entregado"></div>
+              <span class="kanban-title">Entregados</span>
+              <span class="kanban-count">{{entregados().length}}</span>
+            </div>
+            <div class="kanban-body">
+              @for (p of entregados(); track p.id) {
+                <div class="order-card entregado-card" (click)="abrirDetalle(p)" matRipple>
+                  <div class="oc-header">
+                    <div class="oc-mesa">
+                      <mat-icon fontSet="material-icons-round">{{p.tipo==='delivery'?'delivery_dining':'table_restaurant'}}</mat-icon>
+                      <span class="oc-mesa-num">{{p.mesa}}</span>
+                      <span class="oc-tipo">· {{p.tipo==='delivery'?'Delivery':'Dine-in'}}</span>
+                    </div>
+                    <mat-icon fontSet="material-icons-round" class="check-icon">check_circle</mat-icon>
+                  </div>
+                  <div class="oc-items">
+                    @for (it of p.items; track it.nombre) {
+                      <div class="oc-item">
+                        <span class="oc-qty">×{{it.qty}}</span>
+                        <span class="oc-item-name">{{it.nombre}}</span>
+                      </div>
+                    }
+                  </div>
+                  <div class="oc-footer">
+                    <span class="oc-waiter"><mat-icon fontSet="material-icons-round">person</mat-icon>{{p.mesero}}</span>
+                    <span class="oc-total">S/ {{p.total}}</span>
+                  </div>
+                </div>
+              }
+              @empty { <div class="kanban-empty">Sin entregados aún</div> }
+            </div>
+          </div>
+
+        </div>
+      }
+
+      <!-- ══ LISTA ══ -->
+      @if (vista()==='lista') {
+        <div class="table-card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Mesa / Pedido</th>
+                  <th>Tipo</th>
+                  <th>Items</th>
+                  <th>Mesero</th>
+                  <th>Estado</th>
+                  <th>Hora</th>
+                  <th>Total</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of pedidosFiltrados(); track p.id) {
+                  <tr (click)="abrirDetalle(p)" class="table-row">
+                    <td class="td-id">{{p.id}}</td>
+                    <td class="td-bold">{{p.mesa}}</td>
+                    <td>
+                      <span class="tipo-badge" [class.tipo-delivery]="p.tipo==='delivery'">
+                        <mat-icon fontSet="material-icons-round">{{p.tipo==='delivery'?'delivery_dining':'table_restaurant'}}</mat-icon>
+                        {{p.tipo==='delivery'?'Delivery':'Dine-in'}}
+                      </span>
+                    </td>
+                    <td class="td-items">{{p.items[0].nombre}}{{p.items.length > 1 ? ' +' + (p.items.length - 1) + ' más' : ''}}</td>
+                    <td class="td-secondary">{{p.mesero}}</td>
+                    <td><span class="estado-badge" [class]="getEstadoClass(p.estado)">{{getEstadoLabel(p.estado)}}</span></td>
+                    <td class="td-secondary">{{p.hora}}</td>
+                    <td class="td-bold">S/ {{p.total}}</td>
+                    <td>
+                      @if (p.estado==='nuevo') {
+                        <button class="oc-btn oc-btn-nuevo" (click)="$event.stopPropagation();avanzarEstado(p.id,'cocina')">
+                          <mat-icon fontSet="material-icons-round">soup_kitchen</mat-icon>Cocinar
+                        </button>
+                      } @else if (p.estado==='cocina') {
+                        <button class="oc-btn oc-btn-cocina" (click)="$event.stopPropagation();avanzarEstado(p.id,'listo')">
+                          <mat-icon fontSet="material-icons-round">done_all</mat-icon>Listo
+                        </button>
+                      } @else if (p.estado==='listo') {
+                        <button class="oc-btn oc-btn-listo" (click)="$event.stopPropagation();avanzarEstado(p.id,'entregado')">
+                          <mat-icon fontSet="material-icons-round">check_circle</mat-icon>Entregar
+                        </button>
+                      } @else {
+                        <span class="td-secondary">—</span>
+                      }
+                    </td>
+                  </tr>
+                }
+                @empty {
+                  <tr><td colspan="9" class="empty-row">
+                    <mat-icon fontSet="material-icons-round">search_off</mat-icon>
+                    Sin resultados
+                  </td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL DETALLE ══ -->
+@if (showDetalle() && pedidoDetalle()) {
+  <div class="modal-overlay" (click)="cerrarDetalle()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-icon">
+          <mat-icon fontSet="material-icons-round">receipt_long</mat-icon>
+        </div>
+        <div>
+          <h3 class="modal-title">Pedido {{pedidoDetalle()!.id}}</h3>
+          <p class="modal-sub">{{pedidoDetalle()!.mesa}} · {{pedidoDetalle()!.tipo==='delivery'?'Delivery':'Dine-in'}} · {{pedidoDetalle()!.mesero}}</p>
+        </div>
+        <button mat-icon-button class="modal-close" (click)="cerrarDetalle()">
+          <mat-icon fontSet="material-icons-round">close</mat-icon>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Meta -->
+        <div class="meta-grid">
+          <div class="meta-cell">
+            <div class="meta-label">Estado</div>
+            <span class="estado-badge" [class]="getEstadoClass(pedidoDetalle()!.estado)">{{getEstadoLabel(pedidoDetalle()!.estado)}}</span>
+          </div>
+          <div class="meta-cell">
+            <div class="meta-label">Hora del pedido</div>
+            <div class="meta-value">{{pedidoDetalle()!.hora}}</div>
+          </div>
+          <div class="meta-cell">
+            <div class="meta-label">Total</div>
+            <div class="meta-value primary">S/ {{pedidoDetalle()!.total}}</div>
+          </div>
+        </div>
+
+        <!-- Items -->
+        <div class="section-label">Items del pedido</div>
+        <div class="modal-items">
+          @for (it of pedidoDetalle()!.items; track it.nombre) {
+            <div class="modal-item-row">
+              <span class="modal-qty">×{{it.qty}}</span>
+              <span class="modal-item-name">{{it.nombre}}</span>
+              <span class="modal-item-price">S/ {{it.qty * it.precio}}</span>
+            </div>
+          }
+          <div class="modal-total-row">
+            <span>Total</span>
+            <span class="modal-total-val">S/ {{pedidoDetalle()!.total}}</span>
+          </div>
+        </div>
+
+        <!-- Nota -->
+        @if (pedidoDetalle()!.nota) {
+          <div class="oc-note modal-note">
+            <mat-icon fontSet="material-icons-round">info</mat-icon>
+            {{pedidoDetalle()!.nota}}
+          </div>
+        }
+
+        <!-- Timeline -->
+        <div class="section-label">Historial de estado</div>
+        <div class="timeline">
+          @for (t of pedidoDetalle()!.timeline; track t.estado) {
+            <div class="timeline-step" [class.done]="t.done">
+              <div class="tl-dot"></div>
+              <div class="tl-info">
+                <span class="tl-label">{{t.estado}}</span>
+                <span class="tl-hora">{{t.hora}}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button mat-stroked-button color="warn" (click)="cancelarPedido(pedidoDetalle()!.id)"
+          [disabled]="pedidoDetalle()!.estado==='entregado' || pedidoDetalle()!.estado==='cancelado'">
+          <mat-icon fontSet="material-icons-round">cancel</mat-icon>Cancelar
+        </button>
+        <div style="flex:1"></div>
+        <button mat-stroked-button (click)="cerrarDetalle()">Cerrar</button>
+        @if (pedidoDetalle()!.estado==='nuevo') {
+          <button mat-raised-button color="primary" (click)="avanzarEstado(pedidoDetalle()!.id,'cocina')">
+            <mat-icon fontSet="material-icons-round">soup_kitchen</mat-icon>Enviar a cocina
+          </button>
+        }
+        @if (pedidoDetalle()!.estado==='cocina') {
+          <button mat-raised-button color="primary" (click)="avanzarEstado(pedidoDetalle()!.id,'listo')">
+            <mat-icon fontSet="material-icons-round">done_all</mat-icon>Marcar listo
+          </button>
+        }
+        @if (pedidoDetalle()!.estado==='listo') {
+          <button mat-raised-button color="primary" (click)="avanzarEstado(pedidoDetalle()!.id,'entregado')">
+            <mat-icon fontSet="material-icons-round">check_circle</mat-icon>Confirmar entrega
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ══ MODAL NUEVO PEDIDO ══ -->
+@if (showNuevo()) {
+  <div class="modal-overlay" (click)="cerrarNuevo()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-icon">
+          <mat-icon fontSet="material-icons-round">add_circle</mat-icon>
+        </div>
+        <div>
+          <h3 class="modal-title">Nuevo pedido manual</h3>
+          <p class="modal-sub">Registrar pedido desde el panel</p>
+        </div>
+        <button mat-icon-button class="modal-close" (click)="cerrarNuevo()">
+          <mat-icon fontSet="material-icons-round">close</mat-icon>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Tipo -->
+        <div class="tipo-selector">
+          <button class="tipo-btn" [class.active]="nuevoForm.tipo==='mesa'"     (click)="nuevoForm.tipo='mesa'">
+            <mat-icon fontSet="material-icons-round">table_restaurant</mat-icon>Mesa
+          </button>
+          <button class="tipo-btn" [class.active]="nuevoForm.tipo==='delivery'" (click)="nuevoForm.tipo='delivery'">
+            <mat-icon fontSet="material-icons-round">delivery_dining</mat-icon>Delivery
+          </button>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>{{nuevoForm.tipo==='mesa' ? 'Mesa' : 'ID Delivery'}}</label>
+            @if (nuevoForm.tipo==='mesa') {
+              <select class="form-input" [(ngModel)]="nuevoForm.mesa">
+                <option value="">Seleccionar mesa</option>
+                @for (m of mesas; track m) { <option [value]="m">{{m}}</option> }
+              </select>
+            } @else {
+              <input type="text" class="form-input" [(ngModel)]="nuevoForm.mesa" placeholder="Ej: #DEL-040">
+            }
+          </div>
+          <div class="form-group">
+            <label>Mesero</label>
+            <select class="form-input" [(ngModel)]="nuevoForm.mesero">
+              <option value="">Sin asignar</option>
+              @for (m of meseros; track m) { <option [value]="m">{{m}}</option> }
+            </select>
+          </div>
+        </div>
+
+        <!-- Items -->
+        <div class="section-label" style="margin-bottom:8px">Items del pedido</div>
+        @for (item of nuevoForm.items; track $index; let i = $index) {
+          <div class="item-row">
+            <input type="text"   class="form-input item-nombre" [(ngModel)]="item.nombre" placeholder="Plato">
+            <input type="number" class="form-input item-qty"    [(ngModel)]="item.qty"    min="1" placeholder="Cant.">
+            <input type="number" class="form-input item-precio" [(ngModel)]="item.precio" min="0" placeholder="S/">
+            <button mat-icon-button (click)="quitarItem(i)" [disabled]="nuevoForm.items.length===1" class="btn-rm">
+              <mat-icon fontSet="material-icons-round">remove_circle_outline</mat-icon>
+            </button>
+          </div>
+        }
+        <button mat-stroked-button class="btn-add-item" (click)="agregarItem()">
+          <mat-icon fontSet="material-icons-round">add</mat-icon>Agregar item
+        </button>
+
+        <div class="form-group" style="margin-top:12px">
+          <label>Nota especial (opcional)</label>
+          <input type="text" class="form-input" [(ngModel)]="nuevoForm.nota" placeholder="Ej: Sin cebolla">
+        </div>
+
+        <div class="nuevo-total">
+          Total estimado: <strong>S/ {{totalNuevo()}}</strong>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button mat-stroked-button (click)="cerrarNuevo()">Cancelar</button>
+        <button mat-raised-button color="primary" (click)="crearPedido()">
+          <mat-icon fontSet="material-icons-round">save</mat-icon>Crear pedido
+        </button>
+      </div>
+    </div>
+  </div>
+}

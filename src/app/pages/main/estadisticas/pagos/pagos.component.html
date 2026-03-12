@@ -1,0 +1,368 @@
+<!-- ESTADÍSTICAS TIPO DE PAGO · Cevichería Punta Madre -->
+<div class="app-layout" [class.sidebar-collapsed]="sidebarCollapsed()">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><mat-icon fontSet="material-icons-round">restaurant</mat-icon></div>
+      <div class="logo-text">
+        <span class="logo-name">Cevichería</span>
+        <span class="logo-sub">Punta Madre</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      @for (item of navPrincipal; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+          @if (item.badge) { <span class="nav-badge">{{item.badge}}</span> }
+        </a>
+      }
+      <div class="nav-section-label">Gestión</div>
+      @for (item of navGestion; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+      <div class="nav-section-label">Análisis</div>
+      <div class="nav-item" [class.active]="statsMenuOpen()" (click)="toggleStats()" matRipple>
+        <mat-icon fontSet="material-icons-round">bar_chart</mat-icon>
+        <span class="nav-label">Estadísticas</span>
+        <mat-icon fontSet="material-icons-round" class="nav-chevron" [class.open]="statsMenuOpen()">expand_more</mat-icon>
+      </div>
+      @if (statsMenuOpen()) {
+        <div class="nav-submenu">
+          @for (sub of navEstadisticas; track sub.id) {
+            <a class="nav-subitem" [class.active]="activeRoute()===sub.id"
+               (click)="navigate(sub.ruta);activeRoute.set(sub.id)" matRipple>
+              <mat-icon fontSet="material-icons-round">{{sub.icon}}</mat-icon>
+              {{sub.label}}
+            </a>
+          }
+        </div>
+      }
+      @for (item of navAnalisis; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+      <div class="nav-section-label">Vistas</div>
+      @for (item of navVistas; track item.id) {
+        <a class="nav-item" [class.active]="activeRoute()===item.id"
+           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
+          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
+          <span class="nav-label">{{item.label}}</span>
+        </a>
+      }
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar">WG</div>
+      <div class="user-info">
+        <span class="user-name">William García</span>
+        <span class="user-role">Administrador</span>
+      </div>
+      <button mat-icon-button (click)="logout()" matTooltip="Cerrar sesión">
+        <mat-icon fontSet="material-icons-round">logout</mat-icon>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <div class="main-wrap">
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button mat-icon-button (click)="toggleSidebar()" class="menu-btn">
+          <mat-icon fontSet="material-icons-round">menu</mat-icon>
+        </button>
+        <div>
+          <h1 class="page-title">Tipo de Pago</h1>
+          <p class="page-sub">Distribución de ingresos por método de pago</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="period-tabs">
+          <button class="period-tab" [class.active]="periodo()==='week'"    (click)="setPeriodo('week')">Semana</button>
+          <button class="period-tab" [class.active]="periodo()==='month'"   (click)="setPeriodo('month')">Mes</button>
+          <button class="period-tab" [class.active]="periodo()==='quarter'" (click)="setPeriodo('quarter')">Trimestre</button>
+        </div>
+        <button mat-stroked-button class="btn-export" (click)="showExportModal.set(true)">
+          <mat-icon fontSet="material-icons-round">download</mat-icon>Exportar
+        </button>
+      </div>
+    </header>
+
+    <div class="page-content">
+
+      <!-- KPI por método -->
+      <div class="methods-kpi-row">
+        @for (m of methodKpis(); track m.id) {
+          <div class="method-kpi" [style.border-top-color]="m.color" (click)="highlightMethod(m.id)">
+            <div class="method-icon" [style.background]="m.color + '18'">{{m.emoji}}</div>
+            <div class="method-label">{{m.label}}</div>
+            <div class="method-val" [style.color]="m.color">S/ {{m.amt | number}}</div>
+            <div class="method-pct" [style.color]="m.color">{{m.pct}}% del total</div>
+            <div class="method-delta" [class]="m.dir">
+              <mat-icon fontSet="material-icons-round">{{deltaIcon(m.delta)}}</mat-icon>
+              {{deltaSign(m.delta)}}{{m.delta}}%
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Donut + Tendencia -->
+      <div class="grid-2">
+
+        <!-- Donut -->
+        <div class="chart-card">
+          <div class="card-header">
+            <div>
+              <div class="chart-title">Distribución total</div>
+              <div class="chart-sub">{{periodData().label}} · todos los métodos</div>
+            </div>
+            <div class="card-badge purple">
+              <mat-icon fontSet="material-icons-round">donut_large</mat-icon>Desglose
+            </div>
+          </div>
+          <div class="donut-main-wrap">
+            <div [innerHTML]="donutSvg()"></div>
+            <div class="donut-main-legend">
+              @for (m of methodKpis(); track m.id) {
+                <div class="dml-item" (click)="highlightMethod(m.id)">
+                  <div class="dml-color" [style.background]="m.color"></div>
+                  <div class="dml-info">
+                    <div class="dml-name">{{m.label}}</div>
+                    <div class="dml-bar-wrap">
+                      <div class="dml-bar-fill" [style.width.%]="m.pct" [style.background]="m.color"></div>
+                    </div>
+                  </div>
+                  <div class="dml-vals">
+                    <div class="dml-pct" [style.color]="m.color">{{m.pct}}%</div>
+                    <div class="dml-amt">S/ {{m.amt | number}}</div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Tendencia de línea -->
+        <div class="chart-card">
+          <div class="card-header">
+            <div>
+              <div class="chart-title">Tendencia por método</div>
+              <div class="chart-sub">Evolución · {{periodData().label}}</div>
+            </div>
+          </div>
+          <div class="trend-legend">
+            @for (m of METHODS; track m.id) {
+              <div class="trend-leg-item">
+                <div class="trend-leg-dot" [style.background]="m.color"></div>
+                <span>{{m.label}}</span>
+              </div>
+            }
+          </div>
+          <div class="chart-body">
+            <div [innerHTML]="trendSvg()"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Barras apiladas + Ticket promedio -->
+      <div class="grid-2">
+
+        <!-- Barras apiladas -->
+        <div class="chart-card">
+          <div class="card-header">
+            <div>
+              <div class="chart-title">Evolución mensual</div>
+              <div class="chart-sub">Composición por método · últimos 6 meses</div>
+            </div>
+          </div>
+          <div class="stacked-section">
+            <div class="stacked-wrap">
+              @for (d of STACKED_DATA; track d.month) {
+                <div class="stacked-col">
+                  <div class="stacked-bars">
+                   @for (m of METHODS; track m.id) {
+                      <div class="stacked-seg"
+                        [style.height]="stackedH(stackedPct(d, m.id))"
+                        [style.background]="m.color"
+                        [matTooltip]="m.label + ': ' + stackedPct(d, m.id) + '%'">
+                      </div>
+                    }
+                  </div>
+                  <span class="stacked-lbl">{{d.month}}</span>
+                </div>
+              }
+            </div>
+            <div class="stacked-legend">
+              @for (m of METHODS; track m.id) {
+                <div class="stacked-leg-item">
+                  <div class="stacked-leg-dot" [style.background]="m.color"></div>
+                  {{m.label}}
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Ticket promedio -->
+        <div class="chart-card">
+          <div class="card-header">
+            <div>
+              <div class="chart-title">Ticket promedio por método</div>
+              <div class="chart-sub">Importe medio por transacción</div>
+            </div>
+          </div>
+          <div class="ticket-section">
+            @for (m of METHODS; track m.id) {
+              <div class="ticket-row">
+                <span class="ticket-emoji">{{m.emoji}}</span>
+                <div class="ticket-info">
+                  <div class="ticket-header">
+                    <span class="ticket-name">{{m.label}}</span>
+                    <span class="ticket-val" [style.color]="m.color">S/ {{periodData().ticketAvg[m.id]}}</span>
+                  </div>
+                  <div class="ticket-track">
+                    <div class="ticket-fill" [style.width.%]="ticketPct(m.id)" [style.background]="m.color"></div>
+                  </div>
+                </div>
+              </div>
+            }
+            <div class="ticket-insight">
+              <mat-icon fontSet="material-icons-round">info</mat-icon>
+              <span><strong>Transferencia</strong> tiene el ticket más alto (S/ {{periodData().ticketAvg['trans']}}). Suele usarse en grupos grandes o eventos.</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Tabla transacciones -->
+      <div class="chart-card">
+        <div class="card-header">
+          <div>
+            <div class="chart-title">Transacciones recientes</div>
+            <div class="chart-sub">{{txInfo()}}</div>
+          </div>
+          <div class="table-controls">
+            <div class="search-wrap">
+              <mat-icon fontSet="material-icons-round" class="search-icon">search</mat-icon>
+              <input class="search-input" type="text" placeholder="Buscar pedido, mesa…"
+                [value]="txSearch()" (input)="setTxSearch($any($event.target).value)">
+            </div>
+            <select class="filter-select" [value]="txFilter()" (change)="setTxFilter($any($event.target).value)">
+              <option value="all">Todos los métodos</option>
+              @for (m of METHODS; track m.id) {
+                <option [value]="m.id">{{m.label}}</option>
+              }
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="tx-table">
+            <thead>
+              <tr>
+                <th>Pedido</th>
+                <th>Mesa / Tipo</th>
+                <th>Método</th>
+                <th>Monto</th>
+                <th>Hora</th>
+                <th>Mesero</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of txPaged(); track t.id) {
+                <tr>
+                  <td class="td-id">{{t.id}}</td>
+                  <td>
+                    <div class="table-type">
+                      <mat-icon fontSet="material-icons-round" class="type-icon">
+                        {{t.type === 'delivery' ? 'delivery_dining' : 'table_restaurant'}}
+                      </mat-icon>
+                      {{t.table}}
+                    </div>
+                  </td>
+                  <td>
+                    <span class="pay-chip"
+                      [style.background]="methodOf(t.method).color + '18'"
+                      [style.color]="methodOf(t.method).color">
+                      <mat-icon fontSet="material-icons-round" class="chip-icon">{{methodOf(t.method).icon}}</mat-icon>
+                      {{methodOf(t.method).label}}
+                    </span>
+                  </td>
+                  <td><span class="tx-amount">S/ {{t.amount}}</span></td>
+                  <td><span class="tx-time">{{t.time}}</span></td>
+                  <td class="td-waiter">{{t.waiter}}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <span class="table-info">{{txInfo()}}</span>
+          <div class="pagination">
+            <button class="page-btn" [disabled]="txPage()===0" (click)="prevTxPage()">
+              <mat-icon fontSet="material-icons-round">chevron_left</mat-icon>
+            </button>
+            @for (p of txPageArray(); track p) {
+              <button class="page-btn" [class.active]="txPage()===p" (click)="goTxPage(p)">{{p+1}}</button>
+            }
+            <button class="page-btn" [disabled]="txPage()===txTotalPages()-1" (click)="nextTxPage()">
+              <mat-icon fontSet="material-icons-round">chevron_right</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL EXPORTAR ══ -->
+@if (showExportModal()) {
+  <div class="modal-overlay" (click)="showExportModal.set(false)">
+    <div class="modal-card modal-sm" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-icon"><mat-icon fontSet="material-icons-round">download</mat-icon></div>
+        <div>
+          <h3 class="modal-title">Exportar reporte</h3>
+          <p class="modal-sub">Estadísticas de métodos de pago</p>
+        </div>
+        <button mat-icon-button class="modal-close" (click)="showExportModal.set(false)">
+          <mat-icon fontSet="material-icons-round">close</mat-icon>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="export-formats">
+          <div class="export-opt" [class.selected]="selectedExportFmt()==='excel'" (click)="setExportFmt('excel')">
+            <mat-icon fontSet="material-icons-round" style="color:#2E7D32">table_view</mat-icon>
+            <span>Excel</span>
+          </div>
+          <div class="export-opt" [class.selected]="selectedExportFmt()==='pdf'" (click)="setExportFmt('pdf')">
+            <mat-icon fontSet="material-icons-round" style="color:#C62828">picture_as_pdf</mat-icon>
+            <span>PDF</span>
+          </div>
+          <div class="export-opt" [class.selected]="selectedExportFmt()==='csv'" (click)="setExportFmt('csv')">
+            <mat-icon fontSet="material-icons-round" style="color:#1565C0">code</mat-icon>
+            <span>CSV</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button mat-stroked-button (click)="showExportModal.set(false)">Cancelar</button>
+        <button mat-raised-button color="primary" (click)="showExportModal.set(false)">
+          <mat-icon fontSet="material-icons-round">download</mat-icon>Descargar
+        </button>
+      </div>
+    </div>
+  </div>
+}
