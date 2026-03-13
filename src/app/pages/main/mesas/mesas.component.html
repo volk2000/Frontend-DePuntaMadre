@@ -172,7 +172,7 @@
           <div class="panel-card">
             <div class="panel-header">
               <span class="panel-title">Mesas en servicio</span>
-              <button class="panel-link" (click)="navigate('/pedidos')">
+              <button class="panel-link" (click)="navigate('/main/pedidos')">
                 Ver pedidos<mat-icon fontSet="material-icons-round">chevron_right</mat-icon>
               </button>
             </div>
@@ -277,7 +277,7 @@
               <div class="pi-id">{{mesaActiva()!.pedido}}</div>
               <div class="pi-meta">Mesero: {{mesaActiva()!.mesero}} · Desde {{mesaActiva()!.desde}}</div>
             </div>
-            <button class="pi-link" (click)="navigate('/pedidos')">
+            <button class="pi-link" (click)="navigate('/main/pedidos')">
               Ver<mat-icon fontSet="material-icons-round">chevron_right</mat-icon>
             </button>
           </div>

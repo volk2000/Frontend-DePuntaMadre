@@ -1,4 +1,4 @@
-export type MesaEstado = 'free' | 'occupied' | 'reserved' | 'disabled';
+import { MesaEstado } from "../_types/comon.type";
 
 export interface Mesa {
   id:       string;

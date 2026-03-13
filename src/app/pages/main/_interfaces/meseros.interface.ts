@@ -1,6 +1,4 @@
-export type Period   = 'week' | 'month' | 'quarter';
-export type HbarTab  = 'orders' | 'sales' | 'tables' | 'avgTime';
-export type TurnType = 'Mediodía' | 'Noche';
+import { TurnType } from "../_types/comon.type";
 
 export interface WaiterPeriodData {
   orders: number; sales: number; tables: number; avgTime: number;

@@ -9,7 +9,8 @@ import { MatRippleModule }  from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatMenuModule }    from '@angular/material/menu';
 import { MatDividerModule } from '@angular/material/divider';
-import { UserEstado, UserRole, Usuario } from '../_interfaces/usuarios.interface';
+import {  Usuario } from '../_interfaces/usuarios.interface';
+import { UserEstado, UserRole } from '../_types/comon.type';
 
 @Component({
   selector: 'app-usuarios',

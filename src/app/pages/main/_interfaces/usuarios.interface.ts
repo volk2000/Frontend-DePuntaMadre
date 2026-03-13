@@ -1,5 +1,4 @@
-export type UserRole   = 'Administrador' | 'Mesero' | 'Cocinero';
-export type UserEstado = 'Activo' | 'Inactivo';
+import { UserEstado, UserRole } from "../_types/comon.type";
 
 export interface Usuario {
   id:        number;

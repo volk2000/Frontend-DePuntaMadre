@@ -1,5 +1,4 @@
-export type PedidoEstado = 'nuevo' | 'cocina' | 'listo' | 'entregado' | 'cancelado';
-export type PedidoTipo   = 'mesa' | 'delivery';
+import { PedidoTipo,PedidoEstado } from "../_types/comon.type";
 
 export interface ItemPedido {
   nombre: string;

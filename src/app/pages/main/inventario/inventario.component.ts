@@ -7,7 +7,8 @@ import { MatIconModule }    from '@angular/material/icon';
 import { MatButtonModule }  from '@angular/material/button';
 import { MatRippleModule }  from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Categoria, Movimiento, Producto, StockEstado } from '../_interfaces/inventario.interface';
+import { Movimiento, Producto } from '../_interfaces/inventario.interface';
+import { Categoria, StockEstado } from '../_types/comon.type';
 
 @Component({
   selector: 'app-inventario',
@@ -138,12 +139,6 @@ export class InventarioComponent {
   stockPct(p: Producto): number {
     return Math.min(100, Math.round((p.stock / p.max) * 100));
   }
-
-  // ── Sidebar ───────────────────────────────────────────────
-  navigate(ruta: string) { this.router.navigate([ruta]); }
-  toggleSidebar()  { this.sidebarCollapsed.update(v => !v); }
-  toggleStats()    { this.statsMenuOpen.update(v => !v); }
-  logout()         { this.router.navigate(['/login']); }
 
   // ── Acciones modales ──────────────────────────────────────
   abrirAdd() {

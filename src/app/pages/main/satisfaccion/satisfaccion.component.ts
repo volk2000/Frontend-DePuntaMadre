@@ -7,7 +7,8 @@ import { MatIconModule }    from '@angular/material/icon';
 import { MatButtonModule }  from '@angular/material/button';
 import { MatRippleModule }  from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Dim, NpsData, Period, Review, TooltipInfo, TrendData, Waiter } from '../_interfaces/satisfaccion.interface';
+import { Dim, NpsData, Review, TooltipInfo, TrendData, Waiter } from '../_interfaces/satisfaccion.interface';
+import {  Periodo } from '../_types/comon.type';
 
 /* ── Constantes ─────────────────────────────────────────────── */
 const DIMS: Dim[] = [
@@ -62,32 +63,32 @@ function makeReview(id: number): Review {
 
 const ALL_REVIEWS: Review[] = Array.from({length:42}, (_, i) => makeReview(i));
 
-const DIM_SCORES: Record<Period, Record<string,number>> = {
+const DIM_SCORES: Record<Periodo, Record<string,number>> = {
   week:    { food:4.4, service:4.3, speed:3.8, ambience:4.5, overall:4.2 },
   month:   { food:4.5, service:4.4, speed:3.9, ambience:4.6, overall:4.3 },
   quarter: { food:4.3, service:4.2, speed:3.7, ambience:4.4, overall:4.1 },
 };
-const DIM_DELTAS: Record<Period, Record<string,number>> = {
+const DIM_DELTAS: Record<Periodo, Record<string,number>> = {
   week:    { food:+3, service:+5, speed:-2, ambience:+1, overall:+2 },
   month:   { food:+5, service:+7, speed:+3, ambience:+4, overall:+4 },
   quarter: { food:+2, service:+3, speed:-4, ambience:+2, overall:+1 },
 };
-const TREND_DATA: Record<Period, TrendData> = {
+const TREND_DATA: Record<Periodo, TrendData> = {
   week:    { labels:['L','M','X','J','V','S','D'],  values:[4.1,4.0,4.2,4.3,4.3,4.5,4.4] },
   month:   { labels:['S1','S2','S3','S4'],           values:[4.1,4.2,4.4,4.3] },
   quarter: { labels:['Ene','Feb','Mar'],             values:[4.0,4.2,4.3] },
 };
-const NPS_DATA: Record<Period, NpsData> = {
+const NPS_DATA: Record<Periodo, NpsData> = {
   week:    { promoters:58, passives:28, detractors:14, score:44 },
   month:   { promoters:62, passives:26, detractors:12, score:50 },
   quarter: { promoters:55, passives:30, detractors:15, score:40 },
 };
-const WAITER_SCORES: Record<Period, number[]> = {
+const WAITER_SCORES: Record<Periodo, number[]> = {
   week:    [4.8, 4.5, 4.2, 3.9],
   month:   [4.8, 4.5, 4.2, 3.9],
   quarter: [4.7, 4.4, 4.1, 3.8],
 };
-const PERIOD_LABEL: Record<Period, string> = {
+const PERIOD_LABEL: Record<Periodo, string> = {
   week:'Esta semana', month:'Este mes', quarter:'Trimestre',
 };
 const REVIEW_PAGE_SIZE = 5;
@@ -111,7 +112,7 @@ export class SatisfaccionComponent implements OnInit {
   activeRoute      = signal('satisfaccion');
 
   /* ── Estado módulo ────────────────────────────────────────── */
-  period        = signal<Period>('month');
+  period        = signal<Periodo>('month');
   reviewFilter  = signal<'all'|number>('all');
   reviewPage    = signal(0);
   showReviewModal  = signal(false);
@@ -134,7 +135,7 @@ export class SatisfaccionComponent implements OnInit {
   waiterScores = computed(() => WAITER_SCORES[this.period()]);
 
   totalReviews = computed(() => {
-    const mult: Record<Period,number> = { week:.25, month:1, quarter:3 };
+    const mult: Record<Periodo,number> = { week:.25, month:1, quarter:3 };
     return Math.round(ALL_REVIEWS.length * mult[this.period()]);
   });
 
@@ -277,7 +278,7 @@ export class SatisfaccionComponent implements OnInit {
   toggleStats()   { this.statsMenuOpen.update(v => !v); }
   logout()        { this.router.navigate(['/login']); }
 
-  setPeriod(p: Period) { this.period.set(p); }
+  setPeriod(p: Periodo) { this.period.set(p); }
 
   setReviewFilter(f: 'all'|number) { this.reviewFilter.set(f); this.reviewPage.set(0); }
   goPage(p: number) {

@@ -1,4 +1,4 @@
-export type OrderStatus = 'new' | 'prep' | 'ready';
+import { OrderStatus } from "../_types/comon.type";
 
 export interface OrderItem  { 
     qty: number; 

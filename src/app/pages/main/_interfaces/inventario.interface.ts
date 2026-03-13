@@ -1,5 +1,4 @@
-export type Categoria  = 'drinks' | 'supplies' | 'furniture' | 'cleaning';
-export type StockEstado = 'ok' | 'low' | 'critical' | 'out';
+import { Categoria } from "../_types/comon.type";
 
 export interface Movimiento {
   tipo:   'entrada' | 'salida';

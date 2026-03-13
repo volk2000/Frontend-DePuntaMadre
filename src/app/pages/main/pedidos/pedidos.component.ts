@@ -8,7 +8,8 @@ import { MatButtonModule }  from '@angular/material/button';
 import { MatRippleModule }  from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { PEDIDOS_MOCK } from '../../moks/pedidos.monk';
-import { ItemPedido, Pedido, PedidoEstado, PedidoTipo } from '../_interfaces/pedido.interface';
+import { ItemPedido, Pedido } from '../_interfaces/pedido.interface';
+import { PedidoEstado, PedidoTipo } from '../_types/comon.type';
 
 @Component({
   selector: 'app-pedidos',

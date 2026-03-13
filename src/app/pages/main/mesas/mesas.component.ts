@@ -7,7 +7,8 @@ import { MatIconModule }    from '@angular/material/icon';
 import { MatButtonModule }  from '@angular/material/button';
 import { MatRippleModule }  from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Mesa, MesaEstado } from '../_interfaces/mesas.interface';
+import { Mesa } from '../_interfaces/mesas.interface';
+import { MesaEstado } from '../_types/comon.type';
 
 @Component({
   selector: 'app-mesas',
@@ -87,9 +88,7 @@ export class MesasComponent {
 
   // ── Sidebar ───────────────────────────────────────────────
   navigate(ruta: string) { this.router.navigate([ruta]); }
-  toggleSidebar()  { this.sidebarCollapsed.update(v => !v); }
-  toggleStats()    { this.statsMenuOpen.update(v => !v); }
-  logout()         { this.router.navigate(['/login']); }
+
 
   // ── Acciones ──────────────────────────────────────────────
   abrirDetalle(mesa: Mesa) {

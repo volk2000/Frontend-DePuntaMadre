@@ -1,4 +1,4 @@
-export type Period = 'week' | 'month' | 'quarter';
+
 
 export interface Review {
   id:          number;

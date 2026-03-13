@@ -73,8 +73,6 @@ export class DashboardComponent implements OnInit {
 
   navigate(ruta: string) { this.router.navigate([ruta]); }
   toggleSidebar() { this.sidebarCollapsed.update(v => !v); }
-  toggleStats()   { this.statsMenuOpen.update(v => !v); }
-  logout()        { this.router.navigate(['/login']); }
 
   getEstadoClass(estado: string): string {
     const map: Record<string, string> = {
