@@ -7,14 +7,7 @@ import { MatIconModule }    from '@angular/material/icon';
 import { MatButtonModule }  from '@angular/material/button';
 import { MatRippleModule }  from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
-
-export type Periodo = 'week' | 'month' | 'quarter';
-
-export interface Method { id: string; label: string; icon: string; emoji: string; color: string; }
-export interface Transaction {
-  id: string; table: string; type: string; method: string;
-  amount: number; time: string; waiter: string;
-}
+import { Method, Periodo, Transaction } from '../../_interfaces/pagos-interface';
 
 @Component({
   selector: 'app-pagos',
@@ -38,28 +31,6 @@ export class PagosComponent {
   sidebarCollapsed = signal(false);
   statsMenuOpen    = signal(true);
   activeRoute      = signal('est-pagos');
-
-  navPrincipal = [
-    { id:'dashboard', label:'Dashboard', icon:'dashboard',        ruta:'/dashboard' },
-    { id:'pedidos',   label:'Pedidos',   icon:'receipt_long',     ruta:'/pedidos', badge: 4 },
-    { id:'mesas',     label:'Mesas',     icon:'table_restaurant', ruta:'/mesas' },
-  ];
-  navGestion = [
-    { id:'inventario', label:'Inventario', icon:'inventory_2',    ruta:'/inventario' },
-    { id:'usuarios',   label:'Usuarios',   icon:'group',          ruta:'/usuarios'   },
-
-  ];
-  navAnalisis = [
-    { id:'satisfaccion', label:'Satisfacción', icon:'star_rate',   ruta:'/satisfaccion' },
-    { id:'proyecciones', label:'Proyecciones', icon:'trending_up', ruta:'/proyecciones' },
-  ];
-  navEstadisticas = [
-    { id:'est-ventas',  label:'Ventas',          icon:'show_chart',      ruta:'/ventas'  },
-    { id:'est-platos',  label:'Por plato',        icon:'restaurant_menu', ruta:'/platos'  },
-    { id:'est-pagos',   label:'Por tipo de pago', icon:'payments',        ruta:'/pagos'   },
-    { id:'est-meseros', label:'Por mesero',       icon:'badge',           ruta:'/meseros' },
-  ];
-  navVistas = [{ id:'cocina', label:'Cocina', icon:'outdoor_grill', ruta:'/cocina' }];
 
   
   // ── Datos ─────────────────────────────────────────────────
@@ -270,9 +241,4 @@ export class PagosComponent {
   nextTxPage() { if (this.txPage() < this.txTotalPages() - 1) this.txPage.update(p => p + 1); }
   goTxPage(p: number) { this.txPage.set(p); }
 
-  // ── Sidebar ───────────────────────────────────────────────
-  navigate(ruta: string) { this.router.navigate([ruta]); }
-  toggleSidebar() { this.sidebarCollapsed.update(v => !v); }
-  toggleStats()   { this.statsMenuOpen.update(v => !v); }
-  logout()        { this.router.navigate(['/login']); }
 }

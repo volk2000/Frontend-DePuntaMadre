@@ -9,22 +9,7 @@ import { MatRippleModule }  from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatMenuModule }    from '@angular/material/menu';
 import { MatDividerModule } from '@angular/material/divider';
-
-export type UserRole   = 'Administrador' | 'Mesero' | 'Cocinero';
-export type UserEstado = 'Activo' | 'Inactivo';
-
-export interface Usuario {
-  id:        number;
-  nombre:    string;
-  apellido:  string;
-  rol:       UserRole;
-  username:  string;
-  estado:    UserEstado;
-  ingreso:   string;
-  initials:  string;
-  color:     string;
-  expiraEn:  string | null;
-}
+import { UserEstado, UserRole, Usuario } from '../_interfaces/usuarios.interface';
 
 @Component({
   selector: 'app-usuarios',

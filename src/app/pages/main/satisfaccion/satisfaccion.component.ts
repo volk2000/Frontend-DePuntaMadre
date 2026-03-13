@@ -7,60 +7,7 @@ import { MatIconModule }    from '@angular/material/icon';
 import { MatButtonModule }  from '@angular/material/button';
 import { MatRippleModule }  from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
-
-/* ── Tipos ─────────────────────────────────────────────────── */
-export type Period = 'week' | 'month' | 'quarter';
-
-export interface Review {
-  id:          number;
-  name:        string;
-  initials:    string;
-  avatarColor: string;
-  score:       number;
-  food:        number;
-  service:     number;
-  speed:       number;
-  ambience:    number;
-  overall:     number;
-  comment:     string | null;
-  waiterId:    number;
-  time:        string;
-  mesa:        string;
-}
-
-export interface Waiter {
-  id:       number;
-  name:     string;
-  initials: string;
-  color:    string;
-}
-
-export interface Dim {
-  id:    string;
-  label: string;
-  icon:  string;
-  color: string;
-}
-
-export interface NpsData {
-  promoters:   number;
-  passives:    number;
-  detractors:  number;
-  score:       number;
-}
-
-export interface TrendData {
-  labels: string[];
-  values: number[];
-}
-
-export interface TooltipInfo {
-  visible: boolean;
-  label:   string;
-  value:   string;
-  x:       number;
-  y:       number;
-}
+import { Dim, NpsData, Period, Review, TooltipInfo, TrendData, Waiter } from '../_interfaces/satisfaccion.interface';
 
 /* ── Constantes ─────────────────────────────────────────────── */
 const DIMS: Dim[] = [
@@ -162,29 +109,6 @@ export class SatisfaccionComponent implements OnInit {
   sidebarCollapsed = signal(false);
   statsMenuOpen    = signal(false);
   activeRoute      = signal('satisfaccion');
-
-  navPrincipal = [
-    { id:'dashboard', label:'Dashboard', icon:'dashboard',        ruta:'/dashboard' },
-    { id:'pedidos',   label:'Pedidos',   icon:'receipt_long',     ruta:'/pedidos', badge:4 },
-    { id:'mesas',     label:'Mesas',     icon:'table_restaurant', ruta:'/mesas' },
-  ];
-  navGestion = [
-    { id:'inventario', label:'Inventario', icon:'inventory_2', ruta:'/inventario' },
-    { id:'usuarios',   label:'Usuarios',   icon:'group',       ruta:'/usuarios'   },
-  ];
-  navAnalisis = [
-    { id:'satisfaccion', label:'Satisfacción', icon:'star_rate',   ruta:'/satisfaccion' },
-    { id:'proyecciones', label:'Proyecciones', icon:'trending_up', ruta:'/proyecciones' },
-  ];
-  navEstadisticas = [
-    { id:'est-ventas',  label:'Ventas',          icon:'show_chart',      ruta:'/ventas'   },
-    { id:'est-platos',  label:'Por plato',        icon:'restaurant_menu', ruta:'/platos'   },
-    { id:'est-pagos',   label:'Por tipo de pago', icon:'payments',        ruta:'/pagos'    },
-    { id:'est-meseros', label:'Por mesero',       icon:'badge',           ruta:'/meseros'  },
-  ];
-  navVistas = [
-    { id:'cocina', label:'Cocina', icon:'outdoor_grill', ruta:'/cocina' },
-  ];
 
   /* ── Estado módulo ────────────────────────────────────────── */
   period        = signal<Period>('month');

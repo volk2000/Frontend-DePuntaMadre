@@ -7,28 +7,8 @@ import { MatIconModule }    from '@angular/material/icon';
 import { MatButtonModule }  from '@angular/material/button';
 import { MatRippleModule }  from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { ChartTipo, ComparePeriodo, FilaTabla, KPI, Periodo, WeekdayData } from '../../_interfaces/ventas.interfaces';
 
-export type Periodo = 'day' | 'week' | 'month';
-export type ChartTipo = 'bar' | 'line';
-
-export interface KPI {
-  icon: string; iconCls: string; label: string;
-  val: string; badge: string; dir: 'up' | 'down' | 'flat'; vs: string;
-}
-
-export interface FilaTabla {
-  fecha: string; isToday: boolean; isWeekend: boolean;
-  pedidos: number; ventas: number; ticket: number;
-  prev: number; delta: number;
-}
-
-export interface ComparePeriodo {
-  periodo: string; val: number; delta: string; dir: 'up' | 'down' | 'flat';
-}
-
-export interface WeekdayData {
-  day: string; avg: number;
-}
 
 @Component({
   selector: 'app-ventas',
@@ -46,29 +26,6 @@ export class VentasComponent implements OnInit, AfterViewInit {
   statsMenuOpen    = signal(true);
   activeRoute      = signal('est-ventas');
   selectedExportFmt = signal('excel');
-
-  navPrincipal = [
-    { id:'dashboard', label:'Dashboard', icon:'dashboard',        ruta:'/dashboard' },
-    { id:'pedidos',   label:'Pedidos',   icon:'receipt_long',     ruta:'/pedidos', badge: 4 },
-    { id:'mesas',     label:'Mesas',     icon:'table_restaurant', ruta:'/mesas' },
-  ];
-  navGestion = [
-    { id:'inventario', label:'Inventario', icon:'inventory_2',    ruta:'/inventario' },
-    { id:'usuarios',   label:'Usuarios',   icon:'group',          ruta:'/usuarios'   },
-  ];
-  navAnalisis = [
-    { id:'satisfaccion', label:'Satisfacción', icon:'star_rate',   ruta:'/satisfaccion' },
-    { id:'proyecciones', label:'Proyecciones', icon:'trending_up', ruta:'/proyecciones' },
-  ];
-  navEstadisticas = [
-    { id:'est-ventas',  label:'Ventas',          icon:'show_chart',      ruta:'/estadisticas'  },
-    { id:'est-platos',  label:'Por plato',        icon:'restaurant_menu', ruta:'/platos'        },
-    { id:'est-pagos',   label:'Por tipo de pago', icon:'payments',        ruta:'/pagos'         },
-    { id:'est-meseros', label:'Por mesero',       icon:'badge',           ruta:'/meseros' },
-  ];
-  navVistas = [
-    { id:'cocina', label:'Cocina', icon:'outdoor_grill', ruta:'/cocina' },
-  ];
 
   // ── Estado ────────────────────────────────────────────────
   periodo   = signal<Periodo>('week');
@@ -346,11 +303,5 @@ export class VentasComponent implements OnInit, AfterViewInit {
   }
 
   // ── Sidebar ───────────────────────────────────────────────
-  navigate(ruta: string) { this.router.navigate([ruta]); }
-  toggleSidebar() { this.sidebarCollapsed.update(v => !v); }
-  toggleStats()   { this.statsMenuOpen.update(v => !v); }
-  logout()        { this.router.navigate(['/login']); }
 
-  ngOnInit() {}
-  ngAfterViewInit() {}
 }

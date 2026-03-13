@@ -6,12 +6,8 @@ import { MatButtonModule }  from '@angular/material/button';
 import { MatRippleModule }  from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { Alert, KpiCard, PlatoProy, WeekRow } from '../_interfaces/proyecciones.interface';
 export type Period = 'week' | 'month' | 'quarter';
-
-export interface KpiCard { eyebrow: string; val: string; unit?: string; delta: string; dir: 'up'|'down'|'flat'; sub: string; }
-export interface PlatoProy { name: string; emoji: string; units: number; revenue: number; delta: number; color: string; }
-export interface Alert { type: 'warning'|'info'|'success'; icon: string; title: string; body: string; }
-export interface WeekRow { day: string; today: boolean; orders: number; sales: number; vs: number; }
 
 @Component({
   selector: 'app-proyecciones',
@@ -31,29 +27,6 @@ export class ProyeccionesComponent {
   activeRoute      = signal('proyecciones');
   showExportModal  = signal(false);
   exportFmt        = signal<'Excel'|'PDF'|'CSV'>('Excel');
-
-  navPrincipal = [
-    { id:'dashboard',  label:'Dashboard',  icon:'dashboard',        ruta:'/dashboard' },
-    { id:'pedidos',    label:'Pedidos',     icon:'receipt_long',     ruta:'/pedidos', badge: 4 },
-    { id:'mesas',      label:'Mesas',       icon:'table_restaurant', ruta:'/mesas' },
-  ];
-  navGestion = [
-    { id:'inventario', label:'Inventario',  icon:'inventory_2',      ruta:'/inventario' },
-    { id:'usuarios',   label:'Usuarios',    icon:'group',            ruta:'/usuarios' },
-  ];
-  navEstadisticas = [
-    { id:'est-ventas',  label:'Ventas',          icon:'show_chart',      ruta:'/ventas'  },
-    { id:'est-platos',  label:'Por plato',        icon:'restaurant_menu', ruta:'/platos'  },
-    { id:'est-pagos',   label:'Por tipo de pago', icon:'payments',        ruta:'/pagos'   },
-    { id:'est-meseros', label:'Por mesero',       icon:'badge',           ruta:'/meseros' },
-  ];
-  navAnalisis = [
-    { id:'satisfaccion', label:'Satisfacción',  icon:'star_rate',   ruta:'/satisfaccion' },
-    { id:'proyecciones', label:'Proyecciones',  icon:'trending_up', ruta:'/proyecciones' },
-  ];
-  navVistas = [
-    { id:'cocina', label:'Cocina', icon:'outdoor_grill', ruta:'/cocina' },
-  ];
 
   // ── Período ───────────────────────────────────────────────
   period = signal<Period>('month');
@@ -293,9 +266,5 @@ export class ProyeccionesComponent {
     }));
   }
 
-  // ── Sidebar ───────────────────────────────────────────────
-  navigate(ruta: string) { this.router.navigate([ruta]); }
-  toggleSidebar() { this.sidebarCollapsed.update(v => !v); }
-  toggleStats()   { this.statsMenuOpen.update(v => !v); }
-  logout()        { this.router.navigate(['/login']); }
+
 }

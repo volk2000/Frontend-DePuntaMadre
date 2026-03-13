@@ -6,26 +6,9 @@ import { MatIconModule }    from '@angular/material/icon';
 import { MatButtonModule }  from '@angular/material/button';
 import { MatRippleModule }  from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { HbarTab, Period, Shift, Waiter, WaiterPeriodData } from '../../_interfaces/meseros.interface';
 
 // ── Tipos ────────────────────────────────────────────────────────
-export type Period   = 'week' | 'month' | 'quarter';
-export type HbarTab  = 'orders' | 'sales' | 'tables' | 'avgTime';
-export type TurnType = 'Mediodía' | 'Noche';
-
-export interface WaiterPeriodData {
-  orders: number; sales: number; tables: number; avgTime: number;
-}
-export interface Waiter {
-  id: number; name: string; initials: string; color: string; since: string;
-  week: WaiterPeriodData; month: WaiterPeriodData; quarter: WaiterPeriodData;
-  prevMonth: WaiterPeriodData;
-  ordersTrend: number[]; salesTrend: number[]; tablesTrend: number[];
-}
-export interface Shift {
-  wId: number; date: string; turn: TurnType;
-  tables: number; orders: number; sales: number; avgTime: string;
-  prev: { orders: number; sales: number };
-}
 
 @Component({
   selector: 'app-meseros',
@@ -41,29 +24,6 @@ export class MeserosComponent implements OnInit {
   sidebarCollapsed = signal(false);
   statsMenuOpen    = signal(true);
   activeRoute      = signal('est-meseros');
-
-  navPrincipal = [
-    { id:'dashboard', label:'Dashboard', icon:'dashboard',        ruta:'/dashboard', badge:0 },
-    { id:'pedidos',   label:'Pedidos',   icon:'receipt_long',     ruta:'/pedidos',   badge:4 },
-    { id:'mesas',     label:'Mesas',     icon:'table_restaurant', ruta:'/mesas',     badge:0 },
-  ];
-  navGestion = [
-    { id:'inventario', label:'Inventario', icon:'inventory_2',     ruta:'/inventario' },
-    { id:'usuarios',   label:'Usuarios',   icon:'group',           ruta:'/usuarios'   },
-  ];
-  navEstadisticas = [
-    { id:'est-ventas',  label:'Ventas',          icon:'show_chart',      ruta:'/ventas'  },
-    { id:'est-platos',  label:'Por plato',        icon:'restaurant_menu',  ruta:'/platos'        },
-    { id:'est-pagos',   label:'Por tipo de pago', icon:'payments',         ruta:'/pagos'         },
-    { id:'est-meseros', label:'Por mesero',       icon:'badge',            ruta:'/stats-meseros' },
-  ];
-  navAnalisis = [
-    { id:'satisfaccion', label:'Satisfacción', icon:'star_rate',   ruta:'/satisfaccion' },
-    { id:'proyecciones', label:'Proyecciones', icon:'trending_up', ruta:'/proyecciones' },
-  ];
-  navVistas = [
-    { id:'cocina', label:'Cocina', icon:'outdoor_grill', ruta:'/cocina' },
-  ];
 
   // ── Estado ───────────────────────────────────────────────────────
   period       = signal<Period>('month');
@@ -382,11 +342,5 @@ export class MeserosComponent implements OnInit {
   // ── Controles generales ──────────────────────────────────────────
   setPeriod(p: Period): void { this.period.set(p); this.tablePage.set(0); }
 
-  // ── Sidebar ──────────────────────────────────────────────────────
-  navigate(ruta: string): void { this.router.navigate([ruta]); }
-  toggleSidebar():        void { this.sidebarCollapsed.update(v => !v); }
-  toggleStats():          void { this.statsMenuOpen.update(v => !v); }
-  logout():               void { this.router.navigate(['/login']); }
 
-  ngOnInit(): void {}
 }

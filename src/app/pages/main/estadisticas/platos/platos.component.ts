@@ -7,16 +7,7 @@ import { MatIconModule }    from '@angular/material/icon';
 import { MatButtonModule }  from '@angular/material/button';
 import { MatRippleModule }  from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
-
-export type Periodo = 'week' | 'month' | 'quarter';
-export type SortKey = 'units-desc' | 'units-asc' | 'revenue-desc' | 'name-asc';
-
-export interface Dish {
-  id: number; emoji: string; name: string; cat: string;
-  price: number; units: number; revenue: number; delta: number; trend: number[];
-}
-
-export interface Cat { id: string; label: string; color: string; }
+import { Cat, Dish, Periodo, SortKey } from '../../_interfaces/platos.interface';
 
 @Component({
   selector: 'app-platos',
@@ -33,29 +24,6 @@ export class PlatosComponent {
   sidebarCollapsed = signal(false);
   statsMenuOpen    = signal(true);
   activeRoute      = signal('est-platos');
-
-  navPrincipal = [
-    { id:'dashboard', label:'Dashboard', icon:'dashboard',        ruta:'/dashboard' },
-    { id:'pedidos',   label:'Pedidos',   icon:'receipt_long',     ruta:'/pedidos', badge: 4 },
-    { id:'mesas',     label:'Mesas',     icon:'table_restaurant', ruta:'/mesas' },
-  ];
-  navGestion = [
-    { id:'inventario', label:'Inventario', icon:'inventory_2',    ruta:'/inventario' },
-    { id:'usuarios',   label:'Usuarios',   icon:'group',          ruta:'/usuarios'   },
-  ];
-  navAnalisis = [
-    { id:'satisfaccion', label:'Satisfacción', icon:'star_rate',   ruta:'/satisfaccion' },
-    { id:'proyecciones', label:'Proyecciones', icon:'trending_up', ruta:'/proyecciones' },
-  ];
-  navEstadisticas = [
-    { id:'est-ventas',  label:'Ventas',          icon:'show_chart',      ruta:'/ventas'        },
-    { id:'est-platos',  label:'Por plato',        icon:'restaurant_menu', ruta:'/platos'        },
-    { id:'est-pagos',   label:'Por tipo de pago', icon:'payments',        ruta:'/pagos'         },
-    { id:'est-meseros', label:'Por mesero',       icon:'badge',           ruta:'/meseros'       },
-  ];
-  navVistas = [
-    { id:'cocina', label:'Cocina', icon:'outdoor_grill', ruta:'/cocina' },
-  ];
 
   // ── Datos ─────────────────────────────────────────────────
   readonly CATS: Cat[] = [
@@ -319,10 +287,4 @@ export class PlatosComponent {
 
   openDishModal(d: Dish) { this.selectedDish.set(d); }
   closeDishModal() { this.selectedDish.set(null); }
-
-  // ── Sidebar ───────────────────────────────────────────────
-  navigate(ruta: string) { this.router.navigate([ruta]); }
-  toggleSidebar() { this.sidebarCollapsed.update(v => !v); }
-  toggleStats()   { this.statsMenuOpen.update(v => !v); }
-  logout()        { this.router.navigate(['/login']); }
 }

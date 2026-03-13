@@ -26,7 +26,6 @@ export class PedidosComponent implements OnInit, OnDestroy{
   sidebarCollapsed = signal(false);
   statsMenuOpen    = signal(false);
 
-  
 
   // ── Estado módulo ─────────────────────────────────────────
   vista          = signal<'kanban' | 'lista'>('kanban');
