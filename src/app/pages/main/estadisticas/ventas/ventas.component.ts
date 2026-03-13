@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit, AfterViewInit } from '@angular/core';
+import { Component, inject, signal, computed} from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -7,28 +7,9 @@ import { MatIconModule }    from '@angular/material/icon';
 import { MatButtonModule }  from '@angular/material/button';
 import { MatRippleModule }  from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
-
-export type Periodo = 'day' | 'week' | 'month';
-export type ChartTipo = 'bar' | 'line';
-
-export interface KPI {
-  icon: string; iconCls: string; label: string;
-  val: string; badge: string; dir: 'up' | 'down' | 'flat'; vs: string;
-}
-
-export interface FilaTabla {
-  fecha: string; isToday: boolean; isWeekend: boolean;
-  pedidos: number; ventas: number; ticket: number;
-  prev: number; delta: number;
-}
-
-export interface ComparePeriodo {
-  periodo: string; val: number; delta: string; dir: 'up' | 'down' | 'flat';
-}
-
-export interface WeekdayData {
-  day: string; avg: number;
-}
+import { ComparePeriodo, FilaTabla, KPI, WeekdayData } from '../../_interfaces/ventas.interfaces';
+import { ChartTipo, PeriodoVentas } from '../../_types/comon.type';
+import { COMPARE_DATA, WEEKDAY_DATA } from '../../../moks/ventaa.mok';
 
 @Component({
   selector: 'app-ventas',
@@ -37,7 +18,7 @@ export interface WeekdayData {
   templateUrl: './ventas.component.html',
   styleUrl:    './ventas.component.css',
 })
-export class VentasComponent implements OnInit, AfterViewInit {
+export class VentasComponent {
   private router    = inject(Router);
   private sanitizer = inject(DomSanitizer);
 
@@ -47,31 +28,8 @@ export class VentasComponent implements OnInit, AfterViewInit {
   activeRoute      = signal('est-ventas');
   selectedExportFmt = signal('excel');
 
-  navPrincipal = [
-    { id:'dashboard', label:'Dashboard', icon:'dashboard',        ruta:'/dashboard' },
-    { id:'pedidos',   label:'Pedidos',   icon:'receipt_long',     ruta:'/pedidos', badge: 4 },
-    { id:'mesas',     label:'Mesas',     icon:'table_restaurant', ruta:'/mesas' },
-  ];
-  navGestion = [
-    { id:'inventario', label:'Inventario', icon:'inventory_2',    ruta:'/inventario' },
-    { id:'usuarios',   label:'Usuarios',   icon:'group',          ruta:'/usuarios'   },
-  ];
-  navAnalisis = [
-    { id:'satisfaccion', label:'Satisfacción', icon:'star_rate',   ruta:'/satisfaccion' },
-    { id:'proyecciones', label:'Proyecciones', icon:'trending_up', ruta:'/proyecciones' },
-  ];
-  navEstadisticas = [
-    { id:'est-ventas',  label:'Ventas',          icon:'show_chart',      ruta:'/estadisticas'  },
-    { id:'est-platos',  label:'Por plato',        icon:'restaurant_menu', ruta:'/platos'        },
-    { id:'est-pagos',   label:'Por tipo de pago', icon:'payments',        ruta:'/pagos'         },
-    { id:'est-meseros', label:'Por mesero',       icon:'badge',           ruta:'/meseros' },
-  ];
-  navVistas = [
-    { id:'cocina', label:'Cocina', icon:'outdoor_grill', ruta:'/cocina' },
-  ];
-
   // ── Estado ────────────────────────────────────────────────
-  periodo   = signal<Periodo>('week');
+  periodo   = signal<PeriodoVentas>('week');
   chartTipo = signal<ChartTipo>('bar');
   tablePage = signal(0);
   PAGE_SIZE = 7;
@@ -86,11 +44,8 @@ export class VentasComponent implements OnInit, AfterViewInit {
     visible: false, x: 0, y: 0, label: '', val: ''
   });
 
-  
-  
-  
   // ── Datos ─────────────────────────────────────────────────
-  readonly PERIODS: Record<Periodo, { kpis: KPI[]; chart: any; tableTitle: string; table: FilaTabla[] }> = {
+  readonly PERIODS: Record<PeriodoVentas, { kpis: KPI[]; chart: any; tableTitle: string; table: FilaTabla[] }> = {
     day: {
       kpis: [
         { icon:'attach_money', iconCls:'purple', label:'Ingresos hoy',    val:'S/ 1,240', badge:'+14%', dir:'up',   vs:'vs. ayer' },
@@ -182,19 +137,11 @@ export class VentasComponent implements OnInit, AfterViewInit {
     },
   };
 
-  readonly WEEKDAY_DATA: WeekdayData[] = [
-    { day:'Lun', avg:812  }, { day:'Mar', avg:748  }, { day:'Mié', avg:876  },
-    { day:'Jue', avg:944  }, { day:'Vie', avg:1088 }, { day:'Sáb', avg:1720 },
-    { day:'Dom', avg:980  },
-  ];
+  //Datos moks
+  
+  readonly WEEKDAY_DATA = WEEKDAY_DATA;
 
-  readonly COMPARE_DATA: ComparePeriodo[] = [
-    { periodo:'Feb 2025', val:34820, delta:'+18%', dir:'up'   },
-    { periodo:'Ene 2025', val:29500, delta:'+12%', dir:'up'   },
-    { periodo:'Dic 2024', val:26300, delta:'+8%',  dir:'up'   },
-    { periodo:'Nov 2024', val:24380, delta:'-2%',  dir:'down' },
-    { periodo:'Oct 2024', val:24900, delta:'+3%',  dir:'up'   },
-  ];
+  readonly COMPARE_DATA = COMPARE_DATA;
 
   // ── Computed ──────────────────────────────────────────────
   kpis        = computed(() => this.PERIODS[this.periodo()].kpis);
@@ -319,7 +266,7 @@ export class VentasComponent implements OnInit, AfterViewInit {
   }
 
   // ── Controles ─────────────────────────────────────────────
-  setPeriodo(p: Periodo) { this.periodo.set(p); this.tablePage.set(0); }
+  setPeriodo(p: PeriodoVentas) { this.periodo.set(p); this.tablePage.set(0); }
   setChartTipo(t: ChartTipo) { this.chartTipo.set(t); }
   prevPage() { if (this.tablePage() > 0) this.tablePage.update(p => p - 1); }
   nextPage() { if (this.tablePage() < this.totalPages() - 1) this.tablePage.update(p => p + 1); }
@@ -345,12 +292,5 @@ export class VentasComponent implements OnInit, AfterViewInit {
     return delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
   }
 
-  // ── Sidebar ───────────────────────────────────────────────
-  navigate(ruta: string) { this.router.navigate([ruta]); }
-  toggleSidebar() { this.sidebarCollapsed.update(v => !v); }
-  toggleStats()   { this.statsMenuOpen.update(v => !v); }
-  logout()        { this.router.navigate(['/login']); }
 
-  ngOnInit() {}
-  ngAfterViewInit() {}
 }

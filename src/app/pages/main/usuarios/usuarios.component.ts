@@ -9,22 +9,8 @@ import { MatRippleModule }  from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatMenuModule }    from '@angular/material/menu';
 import { MatDividerModule } from '@angular/material/divider';
-
-export type UserRole   = 'Administrador' | 'Mesero' | 'Cocinero';
-export type UserEstado = 'Activo' | 'Inactivo';
-
-export interface Usuario {
-  id:        number;
-  nombre:    string;
-  apellido:  string;
-  rol:       UserRole;
-  username:  string;
-  estado:    UserEstado;
-  ingreso:   string;
-  initials:  string;
-  color:     string;
-  expiraEn:  string | null;
-}
+import {  Usuario } from '../_interfaces/usuarios.interface';
+import { UserEstado, UserRole } from '../_types/comon.type';
 
 @Component({
   selector: 'app-usuarios',
@@ -39,33 +25,6 @@ export interface Usuario {
 })
 export class UsuariosComponent {
   private router = inject(Router);
-
-  sidebarCollapsed = signal(false);
-  statsMenuOpen    = signal(false);
-  activeRoute      = signal('usuarios');
-
-  navPrincipal = [
-    { id: 'dashboard', label: 'Dashboard', icon: 'dashboard',        ruta: '/dashboard' },
-    { id: 'pedidos',   label: 'Pedidos',   icon: 'receipt_long',     ruta: '/pedidos', badge: 4 },
-    { id: 'mesas',     label: 'Mesas',     icon: 'table_restaurant', ruta: '/mesas' },
-  ];
-  navGestion = [
-    { id: 'inventario', label: 'Inventario', icon: 'inventory_2',    ruta: '/inventario' },
-    { id: 'usuarios',   label: 'Usuarios',   icon: 'group',          ruta: '/usuarios'   },
-  ];
-  navAnalisis = [
-    { id: 'satisfaccion', label: 'Satisfacción', icon: 'star_rate',   ruta: '/satisfaccion' },
-    { id: 'proyecciones', label: 'Proyecciones', icon: 'trending_up', ruta: '/proyecciones' },
-  ];
-  navEstadisticas = [
-    { id:'est-ventas',  label:'Ventas',          icon:'show_chart',      ruta:'/ventas'        },
-    { id:'est-platos',  label:'Por plato',        icon:'restaurant_menu', ruta:'/platos'        },
-    { id:'est-pagos',   label:'Por tipo de pago', icon:'payments',        ruta:'/pagos'         },
-    { id:'est-meseros', label:'Por mesero',       icon:'badge',           ruta:'/meseros'       },
-  ];
-  navVistas = [
-    { id: 'cocina', label: 'Cocina', icon: 'outdoor_grill', ruta: '/cocina' },
-  ];
 
   busqueda         = signal('');
   filtroRol        = signal<UserRole | 'Todos'>('Todos');
@@ -113,11 +72,6 @@ export class UsuariosComponent {
       this.form.username = (this.form.nombre[0] + this.form.apellido).toLowerCase().replace(/\s/g, '');
     }
   }
-
-  navigate(ruta: string) { this.router.navigate([ruta]); }
-  toggleSidebar()  { this.sidebarCollapsed.update(v => !v); }
-  toggleStats()    { this.statsMenuOpen.update(v => !v); }
-  logout()         { this.router.navigate(['/login']); }
 
   abrirModal(rol: 'Mesero' | 'Cocinero', usuario?: Usuario) {
     this.rolModal.set(rol);

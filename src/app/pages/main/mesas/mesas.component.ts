@@ -7,21 +7,8 @@ import { MatIconModule }    from '@angular/material/icon';
 import { MatButtonModule }  from '@angular/material/button';
 import { MatRippleModule }  from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
-
-export type MesaEstado = 'free' | 'occupied' | 'reserved' | 'disabled';
-
-export interface Mesa {
-  id:       string;
-  num:      number;
-  nombre:   string;
-  cap:      number;
-  estado:   MesaEstado;
-  pedido:   string | null;
-  mesero:   string | null;
-  desde:    string | null;
-  resNombre?: string;
-  resHora?:   string;
-}
+import { Mesa } from '../_interfaces/mesas.interface';
+import { MesaEstado } from '../_types/comon.type';
 
 @Component({
   selector: 'app-mesas',
@@ -37,29 +24,6 @@ export class MesasComponent {
   sidebarCollapsed = signal(false);
   statsMenuOpen    = signal(false);
   activeRoute      = signal('mesas');
-
-  navPrincipal = [
-    { id:'dashboard', label:'Dashboard', icon:'dashboard',        ruta:'/dashboard' },
-    { id:'pedidos',   label:'Pedidos',   icon:'receipt_long',     ruta:'/pedidos', badge: 4 },
-    { id:'mesas',     label:'Mesas',     icon:'table_restaurant', ruta:'/mesas' },
-  ];
-  navGestion = [
-    { id:'inventario', label:'Inventario', icon:'inventory_2',    ruta:'/inventario' },
-    { id:'usuarios',   label:'Usuarios',   icon:'group',          ruta:'/usuarios'   },
-  ];
-  navAnalisis = [
-    { id:'satisfaccion', label:'Satisfacción', icon:'star_rate',   ruta:'/satisfaccion' },
-    { id:'proyecciones', label:'Proyecciones', icon:'trending_up', ruta:'/proyecciones' },
-  ];
-  navEstadisticas = [
-    { id:'est-ventas',  label:'Ventas',          icon:'show_chart',      ruta:'/ventas'        },
-    { id:'est-platos',  label:'Por plato',        icon:'restaurant_menu', ruta:'/platos'        },
-    { id:'est-pagos',   label:'Por tipo de pago', icon:'payments',        ruta:'/pagos'         },
-    { id:'est-meseros', label:'Por mesero',       icon:'badge',           ruta:'/meseros'       },
-  ];
-  navVistas = [
-    { id:'cocina', label:'Cocina', icon:'outdoor_grill', ruta:'/cocina' },
-  ];
 
   // ── Estado módulo ─────────────────────────────────────────
   filtroEstado = signal<MesaEstado | 'all'>('all');
@@ -124,9 +88,7 @@ export class MesasComponent {
 
   // ── Sidebar ───────────────────────────────────────────────
   navigate(ruta: string) { this.router.navigate([ruta]); }
-  toggleSidebar()  { this.sidebarCollapsed.update(v => !v); }
-  toggleStats()    { this.statsMenuOpen.update(v => !v); }
-  logout()         { this.router.navigate(['/login']); }
+
 
   // ── Acciones ──────────────────────────────────────────────
   abrirDetalle(mesa: Mesa) {

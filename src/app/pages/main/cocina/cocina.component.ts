@@ -1,21 +1,12 @@
-import { Component, signal, computed, inject, OnInit, OnDestroy } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, signal, computed, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule }    from '@angular/material/icon';
 import { MatButtonModule }  from '@angular/material/button';
 import { MatRippleModule }  from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
-
-export type OrderStatus = 'new' | 'prep' | 'ready';
-
-export interface OrderItem  { qty: number; name: string; obs: string | null; }
-export interface Order {
-  id: number; code: string; mesa: string; waiter: string;
-  items: OrderItem[]; status: OrderStatus;
-  createdAt: number; startedAt: number | null; readyAt: number | null;
-}
-export interface Toast { id: number; msg: string; type: 'new'|'prep'|'ready'; icon: string; }
-
+import { Toast, Order, OrderItem } from '../_interfaces/cocina.interface';
+import { OrderStatus } from '../_types/comon.type';
+import { INIT_ORDERS } from '../../moks/cocina.mok';
 @Component({
   selector: 'app-cocina',
   standalone: true,
@@ -24,35 +15,12 @@ export interface Toast { id: number; msg: string; type: 'new'|'prep'|'ready'; ic
   styleUrl:    './cocina.component.css',
 })
 export class CocinaComponent implements OnInit, OnDestroy {
-  private router = inject(Router);
+  
 
   // ── Sidebar ──────────────────────────────────────────────
   sidebarCollapsed = signal(false);
   statsMenuOpen    = signal(false);
   activeRoute      = signal('cocina');
-
-  navPrincipal = [
-    { id:'dashboard',  label:'Dashboard',  icon:'dashboard',        ruta:'/dashboard' },
-    { id:'pedidos',    label:'Pedidos',     icon:'receipt_long',     ruta:'/pedidos', badge: 4 },
-    { id:'mesas',      label:'Mesas',       icon:'table_restaurant', ruta:'/mesas' },
-  ];
-  navGestion = [
-    { id:'inventario', label:'Inventario',  icon:'inventory_2',  ruta:'/inventario' },
-    { id:'usuarios',   label:'Usuarios',    icon:'group',        ruta:'/usuarios' },
-  ];
-  navEstadisticas = [
-    { id:'est-ventas',  label:'Ventas',          icon:'show_chart',      ruta:'/ventas'  },
-    { id:'est-platos',  label:'Por plato',        icon:'restaurant_menu', ruta:'/platos'  },
-    { id:'est-pagos',   label:'Por tipo de pago', icon:'payments',        ruta:'/pagos'   },
-    { id:'est-meseros', label:'Por mesero',       icon:'badge',           ruta:'/meseros' },
-  ];
-  navAnalisis = [
-    { id:'satisfaccion', label:'Satisfacción',  icon:'star_rate',   ruta:'/satisfaccion' },
-    { id:'proyecciones', label:'Proyecciones',  icon:'trending_up', ruta:'/proyecciones' },
-  ];
-  navVistas = [
-    { id:'cocina', label:'Cocina', icon:'outdoor_grill', ruta:'/cocina' },
-  ];
 
   // ── Estado UI ─────────────────────────────────────────────
   soundOn       = signal(true);
@@ -78,14 +46,7 @@ export class CocinaComponent implements OnInit, OnDestroy {
   ];
 
   // ── Datos iniciales ───────────────────────────────────────
-  private readonly INIT_ORDERS = [
-    { mesa:'Mesa 3',  waiter:'Ana L.',    items:[{qty:2,name:'Ceviche Clásico',obs:null},{qty:1,name:'Leche de Tigre',obs:'Sin ají'},{qty:2,name:'Inca Kola',obs:null}],    minutesAgo:14, status:'prep'  as OrderStatus },
-    { mesa:'Mesa 7',  waiter:'Carlos R.', items:[{qty:1,name:'Parihuela',obs:null},{qty:1,name:'Causa Limeña',obs:'Sin aceituna'},{qty:1,name:'Chicha Morada',obs:null}],    minutesAgo:4,  status:'new'   as OrderStatus },
-    { mesa:'Mesa 1',  waiter:'María T.',  items:[{qty:3,name:'Ceviche Mixto',obs:null},{qty:2,name:'Chicharrón de Calamar',obs:null}],                                      minutesAgo:22, status:'ready' as OrderStatus },
-    { mesa:'Mesa 5',  waiter:'Pedro S.',  items:[{qty:1,name:'Tiradito Nikkei',obs:null},{qty:1,name:'Arroz con Mariscos',obs:'Sin almejas'}],                              minutesAgo:9,  status:'prep'  as OrderStatus },
-    { mesa:'Mesa 9',  waiter:'Ana L.',    items:[{qty:2,name:'Pulpo al Olivo',obs:null},{qty:1,name:'Ceviche Clásico',obs:null}],                                           minutesAgo:2,  status:'new'   as OrderStatus },
-    { mesa:'Mesa 11', waiter:'Carlos R.', items:[{qty:1,name:'Causa Limeña',obs:null},{qty:1,name:'Leche de Tigre',obs:null}],                                              minutesAgo:28, status:'ready' as OrderStatus },
-  ];
+  readonly INIT_ORDERS = INIT_ORDERS;
 
   // ── Computed ──────────────────────────────────────────────
   newOrders   = computed(() => this.orders().filter(o => o.status === 'new') .sort((a,b) => a.createdAt - b.createdAt));
@@ -95,7 +56,7 @@ export class CocinaComponent implements OnInit, OnDestroy {
 
   // ── Lifecycle ─────────────────────────────────────────────
   ngOnInit() {
-    this.orders.set(this.INIT_ORDERS.map(d => this.makeOrder(d)));
+    this.orders.set(this.INIT_ORDERS.map((d: any) => this.makeOrder(d)));
     this.intervals.push(setInterval(() => this.tickClock(), 1000));
     this.intervals.push(setInterval(() => this.tickTimers(), 1000));
     this.tickClock();
@@ -287,11 +248,6 @@ export class CocinaComponent implements OnInit, OnDestroy {
   }
 
   // ── Sidebar ───────────────────────────────────────────────
-  navigate(ruta: string) { this.router.navigate([ruta]); }
-  toggleSidebar() { this.sidebarCollapsed.update(v => !v); }
-  toggleStats()   { this.statsMenuOpen.update(v => !v); }
-  logout()        { this.router.navigate(['/login']); }
-
   trackById(_: number, o: Order) { return o.id; }
   trackByToastId(_: number, t: Toast) { return t.id; }
 }

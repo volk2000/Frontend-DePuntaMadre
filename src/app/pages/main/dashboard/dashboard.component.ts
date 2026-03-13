@@ -36,33 +36,6 @@ export class DashboardComponent implements OnInit {
 
   today = new Date().toLocaleDateString('es-PE', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 
-  navPrincipal = [
-    { id: 'dashboard', label: 'Dashboard', icon: 'dashboard',          ruta: '/dashboard' },
-    { id: 'pedidos',   label: 'Pedidos',   icon: 'receipt_long',       ruta: '/pedidos', badge: 4 },
-    { id: 'mesas',     label: 'Mesas',     icon: 'table_restaurant',   ruta: '/mesas' },
-  ];
-
-  navGestion = [
-    { id: 'inventario', label: 'Inventario', icon: 'inventory_2',    ruta: '/inventario' },
-    { id: 'usuarios',   label: 'Usuarios',   icon: 'group',          ruta: '/usuarios'   },
-  ];
-
-  navAnalisis = [
-    { id: 'satisfaccion', label: 'Satisfacción', icon: 'star_rate',   ruta: '/satisfaccion' },
-    { id: 'proyecciones', label: 'Proyecciones', icon: 'trending_up', ruta: '/proyecciones' },
-  ];
-
-  navEstadisticas = [
-    { id:'est-ventas',  label:'Ventas',          icon:'show_chart',      ruta:'/ventas'        },
-    { id:'est-platos',  label:'Por plato',        icon:'restaurant_menu', ruta:'/platos'        },
-    { id:'est-pagos',   label:'Por tipo de pago', icon:'payments',        ruta:'/pagos'         },
-    { id:'est-meseros', label:'Por mesero',       icon:'badge',           ruta:'/meseros'       },
-  ];
-
-  navVistas = [
-    { id: 'cocina', label: 'Cocina', icon: 'outdoor_grill', ruta: '/cocina' },
-  ];
-
   kpis = [
     { label: 'Ventas hoy',      value: 'S/ 3,240', delta: '+12%', up: true, icon: 'payments',         color: 'purple' },
     { label: 'Pedidos activos', value: '14',        delta: '+3',   up: true, icon: 'receipt_long',     color: 'blue'   },
@@ -100,8 +73,6 @@ export class DashboardComponent implements OnInit {
 
   navigate(ruta: string) { this.router.navigate([ruta]); }
   toggleSidebar() { this.sidebarCollapsed.update(v => !v); }
-  toggleStats()   { this.statsMenuOpen.update(v => !v); }
-  logout()        { this.router.navigate(['/login']); }
 
   getEstadoClass(estado: string): string {
     const map: Record<string, string> = {

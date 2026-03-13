@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, signal, computed} from '@angular/core';
 import { Router }        from '@angular/router';
 import { CommonModule }  from '@angular/common';
 import { FormsModule }   from '@angular/forms';
@@ -6,26 +6,11 @@ import { MatIconModule }    from '@angular/material/icon';
 import { MatButtonModule }  from '@angular/material/button';
 import { MatRippleModule }  from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { Shift, Waiter, WaiterPeriodData } from '../../_interfaces/meseros.interface';
+import { HbarTab, Periodo } from '../../_types/comon.type';
+import { METRICS, RANK_CLS, RANK_LBL, TREND_WEEKS, WAITERS } from '../../../moks/meseros.mok';
 
 // ── Tipos ────────────────────────────────────────────────────────
-export type Period   = 'week' | 'month' | 'quarter';
-export type HbarTab  = 'orders' | 'sales' | 'tables' | 'avgTime';
-export type TurnType = 'Mediodía' | 'Noche';
-
-export interface WaiterPeriodData {
-  orders: number; sales: number; tables: number; avgTime: number;
-}
-export interface Waiter {
-  id: number; name: string; initials: string; color: string; since: string;
-  week: WaiterPeriodData; month: WaiterPeriodData; quarter: WaiterPeriodData;
-  prevMonth: WaiterPeriodData;
-  ordersTrend: number[]; salesTrend: number[]; tablesTrend: number[];
-}
-export interface Shift {
-  wId: number; date: string; turn: TurnType;
-  tables: number; orders: number; sales: number; avgTime: string;
-  prev: { orders: number; sales: number };
-}
 
 @Component({
   selector: 'app-meseros',
@@ -34,7 +19,7 @@ export interface Shift {
   templateUrl: './meseros.component.html',
   styleUrl:    './meseros.component.css',
 })
-export class MeserosComponent implements OnInit {
+export class MeserosComponent {
   private router = inject(Router);
 
   // ── Sidebar ──────────────────────────────────────────────────────
@@ -42,31 +27,8 @@ export class MeserosComponent implements OnInit {
   statsMenuOpen    = signal(true);
   activeRoute      = signal('est-meseros');
 
-  navPrincipal = [
-    { id:'dashboard', label:'Dashboard', icon:'dashboard',        ruta:'/dashboard', badge:0 },
-    { id:'pedidos',   label:'Pedidos',   icon:'receipt_long',     ruta:'/pedidos',   badge:4 },
-    { id:'mesas',     label:'Mesas',     icon:'table_restaurant', ruta:'/mesas',     badge:0 },
-  ];
-  navGestion = [
-    { id:'inventario', label:'Inventario', icon:'inventory_2',     ruta:'/inventario' },
-    { id:'usuarios',   label:'Usuarios',   icon:'group',           ruta:'/usuarios'   },
-  ];
-  navEstadisticas = [
-    { id:'est-ventas',  label:'Ventas',          icon:'show_chart',      ruta:'/ventas'  },
-    { id:'est-platos',  label:'Por plato',        icon:'restaurant_menu',  ruta:'/platos'        },
-    { id:'est-pagos',   label:'Por tipo de pago', icon:'payments',         ruta:'/pagos'         },
-    { id:'est-meseros', label:'Por mesero',       icon:'badge',            ruta:'/stats-meseros' },
-  ];
-  navAnalisis = [
-    { id:'satisfaccion', label:'Satisfacción', icon:'star_rate',   ruta:'/satisfaccion' },
-    { id:'proyecciones', label:'Proyecciones', icon:'trending_up', ruta:'/proyecciones' },
-  ];
-  navVistas = [
-    { id:'cocina', label:'Cocina', icon:'outdoor_grill', ruta:'/cocina' },
-  ];
-
   // ── Estado ───────────────────────────────────────────────────────
-  period       = signal<Period>('month');
+  period       = signal<Periodo>('month');
   hbarTab      = signal<HbarTab>('orders');
   lineMetric   = signal<'orders'|'sales'|'tables'>('orders');
   showWaiterModal = signal(false);
@@ -86,50 +48,9 @@ export class MeserosComponent implements OnInit {
   tooltipY       = signal(0);
 
   // ── Datos ────────────────────────────────────────────────────────
-  readonly WAITERS: Waiter[] = [
-    {
-      id:1, name:'Ana López',    initials:'AL', color:'#7C4DFF', since:'Desde Mar 2023',
-      week:     { orders:121, sales:3460,  tables:78,  avgTime:7 },
-      month:    { orders:486, sales:13840, tables:312, avgTime:7 },
-      quarter:  { orders:1458,sales:41520, tables:936, avgTime:7 },
-      prevMonth:{ orders:441, sales:12480, tables:284, avgTime:8 },
-      ordersTrend:[88,92,100,108,112,118,121,121],
-      salesTrend: [3100,3200,3350,3420,3460,3480,3460,3460],
-      tablesTrend:[68,72,76,80,82,85,86,78],
-    },
-    {
-      id:2, name:'Carlos Ríos',  initials:'CR', color:'#00897B', since:'Desde Jun 2022',
-      week:     { orders:115, sales:3248,  tables:74,  avgTime:6 },
-      month:    { orders:460, sales:12990, tables:298, avgTime:6 },
-      quarter:  { orders:1380,sales:38970, tables:894, avgTime:6 },
-      prevMonth:{ orders:438, sales:12300, tables:285, avgTime:7 },
-      ordersTrend:[84,88,94,102,108,112,115,115],
-      salesTrend: [2900,3050,3100,3180,3220,3248,3248,3248],
-      tablesTrend:[64,68,72,76,78,80,78,74],
-    },
-    {
-      id:3, name:'María Torres', initials:'MT', color:'#FF6D00', since:'Desde Ene 2024',
-      week:     { orders:86,  sales:2420,  tables:56,  avgTime:10 },
-      month:    { orders:342, sales:9680,  tables:224, avgTime:10 },
-      quarter:  { orders:1026,sales:29040, tables:672, avgTime:10 },
-      prevMonth:{ orders:298, sales:8420,  tables:194, avgTime:11 },
-      ordersTrend:[54,60,66,72,76,80,84,86],
-      salesTrend: [1800,2000,2100,2200,2300,2380,2420,2420],
-      tablesTrend:[38,42,46,50,52,54,55,56],
-    },
-    {
-      id:4, name:'Pedro Salas',  initials:'PS', color:'#0288D1', since:'Desde Sep 2023',
-      week:     { orders:76,  sales:2136,  tables:50,  avgTime:11 },
-      month:    { orders:302, sales:8540,  tables:198, avgTime:11 },
-      quarter:  { orders:906, sales:25620, tables:594, avgTime:11 },
-      prevMonth:{ orders:318, sales:8980,  tables:208, avgTime:10 },
-      ordersTrend:[82,80,78,76,74,74,76,76],
-      salesTrend: [2300,2260,2200,2180,2160,2140,2136,2136],
-      tablesTrend:[56,54,52,50,48,48,50,50],
-    },
-  ];
+  readonly WAITERS = WAITERS;
 
-  readonly SHIFTS: Shift[] = [
+  readonly SHIFTS : Shift[] = [
     { wId:1, date:'Vie 7 Mar', turn:'Mediodía', tables:12, orders:19, sales:540, avgTime:'7 min',  prev:{orders:17,sales:480} },
     { wId:2, date:'Vie 7 Mar', turn:'Mediodía', tables:11, orders:18, sales:510, avgTime:'6 min',  prev:{orders:17,sales:490} },
     { wId:3, date:'Vie 7 Mar', turn:'Mediodía', tables:8,  orders:13, sales:368, avgTime:'10 min', prev:{orders:11,sales:312} },
@@ -144,16 +65,11 @@ export class MeserosComponent implements OnInit {
     { wId:4, date:'Lun 3 Mar', turn:'Mediodía', tables:7,  orders:11, sales:310, avgTime:'12 min', prev:{orders:12,sales:340} },
   ];
 
-  readonly METRICS = [
-    { id:'orders'  as HbarTab, label:'Pedidos'  },
-    { id:'sales'   as HbarTab, label:'Ventas'   },
-    { id:'tables'  as HbarTab, label:'Mesas'    },
-    { id:'avgTime' as HbarTab, label:'T. prom.' },
-  ];
+  readonly METRICS = METRICS;
 
-  readonly TREND_WEEKS = ['S-7','S-6','S-5','S-4','S-3','S-2','S-1','Actual'];
-  readonly RANK_CLS    = ['gold','silver','bronze','normal'];
-  readonly RANK_LBL    = ['1°','2°','3°','4°'];
+  readonly TREND_WEEKS = TREND_WEEKS;
+  readonly RANK_CLS = RANK_CLS;
+  readonly RANK_LBL = RANK_LBL;
 
   // Campos para modal stats
   readonly mwFields: { key: keyof WaiterPeriodData; label: string; invert: boolean; fmt: (d: WaiterPeriodData) => string }[] = [
@@ -380,13 +296,7 @@ export class MeserosComponent implements OnInit {
   });
 
   // ── Controles generales ──────────────────────────────────────────
-  setPeriod(p: Period): void { this.period.set(p); this.tablePage.set(0); }
+  setPeriod(p: Periodo): void { this.period.set(p); this.tablePage.set(0); }
 
-  // ── Sidebar ──────────────────────────────────────────────────────
-  navigate(ruta: string): void { this.router.navigate([ruta]); }
-  toggleSidebar():        void { this.sidebarCollapsed.update(v => !v); }
-  toggleStats():          void { this.statsMenuOpen.update(v => !v); }
-  logout():               void { this.router.navigate(['/login']); }
 
-  ngOnInit(): void {}
 }

@@ -1,86 +1,11 @@
 <!-- ESTADÍSTICAS DE VENTAS · Cevichería Punta Madre -->
 <div class="app-layout" [class.sidebar-collapsed]="sidebarCollapsed()">
 
-  <!-- ── SIDEBAR ── -->
-  <aside class="sidebar">
-    <div class="sidebar-logo">
-      <div class="logo-icon"><mat-icon fontSet="material-icons-round">restaurant</mat-icon></div>
-      <div class="logo-text">
-        <span class="logo-name">Cevichería</span>
-        <span class="logo-sub">Punta Madre</span>
-      </div>
-    </div>
-    <nav class="sidebar-nav">
-      <div class="nav-section-label">Principal</div>
-      @for (item of navPrincipal; track item.id) {
-        <a class="nav-item" [class.active]="activeRoute()===item.id"
-           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
-          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
-          <span class="nav-label">{{item.label}}</span>
-          @if (item.badge) { <span class="nav-badge">{{item.badge}}</span> }
-        </a>
-      }
-      <div class="nav-section-label">Gestión</div>
-      @for (item of navGestion; track item.id) {
-        <a class="nav-item" [class.active]="activeRoute()===item.id"
-           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
-          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
-          <span class="nav-label">{{item.label}}</span>
-        </a>
-      }
-      <div class="nav-section-label">Análisis</div>
-      <div class="nav-item" [class.active]="statsMenuOpen()" (click)="toggleStats()" matRipple>
-        <mat-icon fontSet="material-icons-round">bar_chart</mat-icon>
-        <span class="nav-label">Estadísticas</span>
-        <mat-icon fontSet="material-icons-round" class="nav-chevron" [class.open]="statsMenuOpen()">expand_more</mat-icon>
-      </div>
-      @if (statsMenuOpen()) {
-        <div class="nav-submenu">
-          @for (sub of navEstadisticas; track sub.id) {
-            <a class="nav-subitem" [class.active]="activeRoute()===sub.id"
-               (click)="navigate(sub.ruta);activeRoute.set(sub.id)" matRipple>
-              <mat-icon fontSet="material-icons-round">{{sub.icon}}</mat-icon>
-              {{sub.label}}
-            </a>
-          }
-        </div>
-      }
-      @for (item of navAnalisis; track item.id) {
-        <a class="nav-item" [class.active]="activeRoute()===item.id"
-           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
-          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
-          <span class="nav-label">{{item.label}}</span>
-        </a>
-      }
-      <div class="nav-section-label">Vistas</div>
-      @for (item of navVistas; track item.id) {
-        <a class="nav-item" [class.active]="activeRoute()===item.id"
-           (click)="navigate(item.ruta);activeRoute.set(item.id)" matRipple>
-          <mat-icon fontSet="material-icons-round">{{item.icon}}</mat-icon>
-          <span class="nav-label">{{item.label}}</span>
-        </a>
-      }
-    </nav>
-    <div class="sidebar-user">
-      <div class="user-avatar">WG</div>
-      <div class="user-info">
-        <span class="user-name">William García</span>
-        <span class="user-role">Administrador</span>
-      </div>
-      <button mat-icon-button (click)="logout()" matTooltip="Cerrar sesión">
-        <mat-icon fontSet="material-icons-round">logout</mat-icon>
-      </button>
-    </div>
-  </aside>
-
   <!-- ── MAIN ── -->
   <div class="main-wrap">
 
     <header class="topbar">
       <div class="topbar-left">
-        <button mat-icon-button (click)="toggleSidebar()" class="menu-btn">
-          <mat-icon fontSet="material-icons-round">menu</mat-icon>
-        </button>
         <div>
           <h1 class="page-title">Estadísticas de Ventas</h1>
           <p class="page-sub">Ingresos por día · semana · mes</p>

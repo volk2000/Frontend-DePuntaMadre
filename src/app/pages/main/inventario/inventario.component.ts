@@ -7,33 +7,8 @@ import { MatIconModule }    from '@angular/material/icon';
 import { MatButtonModule }  from '@angular/material/button';
 import { MatRippleModule }  from '@angular/material/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
-
-
-export type Categoria  = 'drinks' | 'supplies' | 'furniture' | 'cleaning';
-export type StockEstado = 'ok' | 'low' | 'critical' | 'out';
-
-export interface Movimiento {
-  tipo:   'entrada' | 'salida';
-  qty:    number;
-  razon:  string;
-  fecha:  string;
-  user:   string;
-}
-
-export interface Producto {
-  id:          string;
-  nombre:      string;
-  cat:         Categoria;
-  unidad:      string;
-  stock:       number;
-  min:         number;
-  max:         number;
-  precio:      number;
-  proveedor:   string;
-  ultimaRepo:  string;
-  notas:       string;
-  historial:   Movimiento[];
-}
+import { Movimiento, Producto } from '../_interfaces/inventario.interface';
+import { Categoria, StockEstado } from '../_types/comon.type';
 
 @Component({
   selector: 'app-inventario',
@@ -49,29 +24,6 @@ export class InventarioComponent {
   sidebarCollapsed = signal(false);
   statsMenuOpen    = signal(false);
   activeRoute      = signal('inventario');
-
-  navPrincipal = [
-    { id:'dashboard', label:'Dashboard', icon:'dashboard',        ruta:'/dashboard' },
-    { id:'pedidos',   label:'Pedidos',   icon:'receipt_long',     ruta:'/pedidos', badge: 4 },
-    { id:'mesas',     label:'Mesas',     icon:'table_restaurant', ruta:'/mesas' },
-  ];
-  navGestion = [
-    { id:'inventario', label:'Inventario', icon:'inventory_2',    ruta:'/inventario' },
-    { id:'usuarios',   label:'Usuarios',   icon:'group',          ruta:'/usuarios'   },
-  ];
-  navAnalisis = [
-    { id:'satisfaccion', label:'Satisfacción', icon:'star_rate',   ruta:'/satisfaccion' },
-    { id:'proyecciones', label:'Proyecciones', icon:'trending_up', ruta:'/proyecciones' },
-  ];
-  navEstadisticas = [
-    { id:'est-ventas',  label:'Ventas',          icon:'show_chart',      ruta:'/ventas'        },
-    { id:'est-platos',  label:'Por plato',        icon:'restaurant_menu', ruta:'/platos'        },
-    { id:'est-pagos',   label:'Por tipo de pago', icon:'payments',        ruta:'/pagos'         },
-    { id:'est-meseros', label:'Por mesero',       icon:'badge',           ruta:'/meseros'       },
-  ];
-  navVistas = [
-    { id:'cocina', label:'Cocina', icon:'outdoor_grill', ruta:'/cocina' },
-  ];
 
   // ── Filtros ───────────────────────────────────────────────
   busqueda      = signal('');
@@ -187,12 +139,6 @@ export class InventarioComponent {
   stockPct(p: Producto): number {
     return Math.min(100, Math.round((p.stock / p.max) * 100));
   }
-
-  // ── Sidebar ───────────────────────────────────────────────
-  navigate(ruta: string) { this.router.navigate([ruta]); }
-  toggleSidebar()  { this.sidebarCollapsed.update(v => !v); }
-  toggleStats()    { this.statsMenuOpen.update(v => !v); }
-  logout()         { this.router.navigate(['/login']); }
 
   // ── Acciones modales ──────────────────────────────────────
   abrirAdd() {
